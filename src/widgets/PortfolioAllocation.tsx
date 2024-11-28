@@ -40,13 +40,10 @@ const PortfolioAllocation = () => {
     { name: 'Dec', uv: 1890, pv: 4800, amt: 2181 },
   ];
 
-  // Ref for the parent container to detect its size
   const containerRef = useRef(null);
-
-  // State to store the selected width and height
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
 
-  // Determine the chart size based on the parent container
+  // Logging the size for debugging
   const getChartSize = () => {
     if (containerSize.height === 150) {
       return { width: 240, height: 150 }; // Smaller size
@@ -55,33 +52,31 @@ const PortfolioAllocation = () => {
     }
     return { width: 240, height: 170 }; // Default fallback
   };
-
   useEffect(() => {
-    // Check the container size on mount and on resize
     const updateSize = () => {
       if (containerRef.current) {
         const parentWidth = containerRef.current.offsetWidth;
         const parentHeight = containerRef.current.offsetHeight;
+        console.log("Container Size:", parentWidth, parentHeight); // Debug log
         setContainerSize({ width: parentWidth, height: parentHeight });
       }
     };
 
-    // Update size initially and on resize
     window.addEventListener("resize", updateSize);
-    updateSize();
+    updateSize(); // Trigger size calculation on mount
 
     return () => {
       window.removeEventListener("resize", updateSize);
     };
   }, []);
 
-  // Get the appropriate size based on the container height
+  // We will use fixed width and height for testing
   const chartSize = getChartSize();
 
   return (
-<div ref={containerRef} className="w-full h-full bg-lightgray p-5">
-        {/* Pie charts in a flex container */}
-<div className="flex justify-between w-full h-[50%] items-center">
+    <div ref={containerRef} className="w-full h-full bg-lightgray p-5">
+      {/* Pie charts */}
+      <div className="flex justify-between w-full h-[50%] items-center">
         {/* Pie Chart 1 */}
         <ResponsiveContainer width={chartSize.width} height={chartSize.height}>
           <PieChart>
@@ -107,13 +102,14 @@ const PortfolioAllocation = () => {
         </ResponsiveContainer>
       </div>
 
-      {/* Area chart below the pie charts */}
+      {/* Area chart */}
       <div className="flex justify-center items-center w-full h-[50%]">
-              <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={areaData}>
+        <ResponsiveContainer width="100%" height={chartSize.height*2.5}>
+          <AreaChart data={areaData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis dataKey="name" />
             <YAxis />
+            <Tooltip />
             <Area type="monotone" dataKey="uv" stroke="#8884d8" fill="#8884d8" />
             <Legend />
           </AreaChart>
