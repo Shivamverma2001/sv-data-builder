@@ -12,16 +12,16 @@ const EditorPage = () => {
           id: "portfolio-allocation",
           type: "widget",
           widgetType: "portfolioAllocation", // Reference the widget type for conditional rendering
-        }
-      ]
+        },
+      ],
     },
     {
       id: 2,
       title: "Portfolio Overview",
-      content: "Content of Slide 2"
+      content: "Content of Slide 2",
     },
     { id: 3, title: "Slide 3", content: "Content of Slide 3" },
-    { id: 4, title: "Slide 4", content: "Content of Slide 4" }
+    { id: 4, title: "Slide 4", content: "Content of Slide 4" },
   ];
 
   // State to manage the currently selected slide
@@ -52,48 +52,55 @@ const EditorPage = () => {
 
       {/* Main Content */}
       <div className="flex flex-grow">
-        {/* Sidebar 1 */}
-        <div className="w-[20%] bg-gray-100 p-4 overflow-y-auto">
-          <h3 className="font-bold mb-4">Sidebar 1</h3>
-          <ul className="space-y-2 h-[100%] max-h-[350px]">
-            {slides.map((slide) => (
-              <li
-                key={slide.id}
-                className={`p-2 border rounded h-[50%] cursor-pointer ${
-                  currentSlide.id === slide.id ? "bg-blue-100" : ""
-                }`}
-                onClick={() => setCurrentSlide(slide)} // Set the selected slide
-              >
-                {slide.title}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Canvas */}
-        <div className="flex-grow bg-white border p-4 flex flex-col items-center justify-center h-[90%]">
-            {/* Render the elements dynamically for the selected slide */}
-            {currentSlide.elements ? (
-              <div className="flex flex-wrap justify-center gap-4 sm:w-[400px] md:w-full h-[100%]">
-                {/* Use a flex layout to dynamically render elements */}
-                {currentSlide.elements.map((element) => {
+        {/* Sidebar 1: This will show the widgets directly */}
+        <div className="w-[20%] bg-gray-100 p-4 overflow-y-auto flex flex-col items-center justify-start">
+          <div className="space-y-4 w-full">
+            {currentSlide.elements
+              ? currentSlide.elements.map((element) => {
+                console.log(element);
+                
                   if (element.type === "widget") {
                     return (
-                      <div key={element.id} className="mt-4 w-full">
+                      <div key={element.id} className="mt-4 w-full bg-white">
                         {renderWidget(element)} {/* Dynamically render widget */}
+                        <h6 className="font-bold mb-4">{element.title}</h6>
                       </div>
                     );
-                  } else {
-                    return <p key={element.id}>{element.content}</p>; // For non-widget elements (e.g., text)
                   }
-                })}
-              </div>
-            ) : (
-              <p className="text-gray-600">{currentSlide.content}</p> // Default content for slides without elements
-            )}
+                  return null;
+                  
+                })
+                
+
+              : null}
+              
+          </div>
         </div>
 
-        {/* Sidebar 2 */}
+        {/* Canvas: Content area for the selected slide */}
+        <div className="flex-grow bg-white border p-4 flex flex-col items-center justify-center h-[90%]">
+          {/* Render the elements dynamically for the selected slide */}
+          {currentSlide.elements ? (
+            <div className="flex flex-wrap justify-center gap-4 sm:w-[400px] md:w-full h-[100%]">
+              {/* Render widget if it exists */}
+              {currentSlide.elements.map((element) => {
+                if (element.type === "widget") {
+                  return (
+                    <div key={element.id} className="mt-4 w-full">
+                      {renderWidget(element)} {/* Dynamically render widget */}
+                    </div>
+                  );
+                } else {
+                  return <p key={element.id}>{element.content}</p>; // For non-widget elements (e.g., text)
+                }
+              })}
+            </div>
+          ) : (
+            <p className="text-gray-600">{currentSlide.content}</p> // Default content for slides without elements
+          )}
+        </div>
+
+        {/* Sidebar 2: Optionally add other content */}
         <div className="w-[20%] bg-gray-100 p-4 overflow-y-auto">
           <h3 className="font-bold mb-4">Sidebar 2</h3>
           <ul className="space-y-2">

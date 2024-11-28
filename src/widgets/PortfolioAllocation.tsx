@@ -45,13 +45,14 @@ const PortfolioAllocation = () => {
 
   // Logging the size for debugging
   const getChartSize = () => {
-    if (containerSize.height === 150) {
-      return { width: 240, height: 150 }; // Smaller size
-    } else if (containerSize.height === 600) {
-      return { width: 250, height: 600 }; // Larger size
+    if (containerSize.width < 300) {
+      return { width: 240, height: 120 }; // Smaller size
+    } else if (containerSize.width > 300) {
+      return { width: 240, height: 350 }; // Larger size
     }
     return { width: 240, height: 170 }; // Default fallback
   };
+
   useEffect(() => {
     const updateSize = () => {
       if (containerRef.current) {
@@ -73,45 +74,72 @@ const PortfolioAllocation = () => {
   // We will use fixed width and height for testing
   const chartSize = getChartSize();
 
+  // Set custom font size for tooltips and axis labels
+  const customFontSize = containerSize.width < 300 ? 10 : 16; // Dynamic font size based on container width
+
   return (
-    <div ref={containerRef} className="w-full h-full bg-lightgray p-5">
+    <div ref={containerRef} className="w-full h-full bg-lightgray p-1">
       {/* Pie charts */}
       <div className="flex justify-between w-full h-[50%] items-center">
         {/* Pie Chart 1 */}
-        <ResponsiveContainer width={chartSize.width} height={chartSize.height}>
+        <ResponsiveContainer width={chartSize.width} height={(chartSize.height * 3) / 4}>
           <PieChart>
-            <Pie data={pieData1} cx="50%" cy="50%" innerRadius={60} outerRadius={80} fill="#8884d8" dataKey="value" />
-            <Tooltip />
+            <Pie
+              data={pieData1}
+              cx="50%"
+              cy="50%"
+              innerRadius={60}
+              outerRadius={80}
+              fill="#8884d8"
+              dataKey="value"
+            />
+            <Tooltip contentStyle={{ fontSize: customFontSize }} />
           </PieChart>
         </ResponsiveContainer>
 
         {/* Pie Chart 2 */}
-        <ResponsiveContainer width={chartSize.width} height={chartSize.height}>
+        <ResponsiveContainer width={chartSize.width} height={(chartSize.height * 3) / 4}>
           <PieChart>
-            <Pie data={pieData2} cx="50%" cy="50%" innerRadius={60} outerRadius={80} fill="#82ca9d" dataKey="value" />
-            <Tooltip />
+            <Pie
+              data={pieData2}
+              cx="50%"
+              cy="50%"
+              innerRadius={60}
+              outerRadius={80}
+              fill="#82ca9d"
+              dataKey="value"
+            />
+            <Tooltip contentStyle={{ fontSize: customFontSize }} />
           </PieChart>
         </ResponsiveContainer>
 
         {/* Pie Chart 3 */}
-        <ResponsiveContainer width={chartSize.width} height={chartSize.height}>
+        <ResponsiveContainer width={chartSize.width} height={(chartSize.height * 3) / 4}>
           <PieChart>
-            <Pie data={pieData3} cx="50%" cy="50%" innerRadius={60} outerRadius={80} fill="#ffc658" dataKey="value" />
-            <Tooltip />
+            <Pie
+              data={pieData3}
+              cx="50%"
+              cy="50%"
+              innerRadius={60}
+              outerRadius={80}
+              fill="#ffc658"
+              dataKey="value"
+            />
+            <Tooltip contentStyle={{ fontSize: customFontSize }} />
           </PieChart>
         </ResponsiveContainer>
       </div>
 
       {/* Area chart */}
       <div className="flex justify-center items-center w-full h-[50%]">
-        <ResponsiveContainer width="100%" height={chartSize.height*2.5}>
+        <ResponsiveContainer width="100%" height={chartSize.height}>
           <AreaChart data={areaData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="name" />
-            <YAxis />
-            <Tooltip />
+            <XAxis dataKey="name" tick={{ fontSize: customFontSize }} />
+            <YAxis tick={{ fontSize: customFontSize }} />
+            <Tooltip contentStyle={{ fontSize: customFontSize }} />
             <Area type="monotone" dataKey="uv" stroke="#8884d8" fill="#8884d8" />
-            <Legend />
+            <Legend wrapperStyle={{ fontSize: customFontSize }} />
           </AreaChart>
         </ResponsiveContainer>
       </div>
