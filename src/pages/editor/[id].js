@@ -65,7 +65,6 @@ const EditorPage = () => {
                   key={slide.id}
                   onClick={() => {
                     setCurrentSlide(slide);
-                    setCurrentLayout(slide.layouts[0].layout); // Reset layout to the first layout of the selected slide
                   }}
                 >
                   {slide.layouts && slide.layouts.length > 0 ? (
@@ -78,7 +77,7 @@ const EditorPage = () => {
                             if (element.type === "widget") {
                               return (
                                 <div key={element.id} className="mt-4 w-full">
-                                  {renderWidget(element, currentLayout)} {/* Dynamically render widget */}
+                                  {renderWidget(element, layoutObj.layout)} {/* Dynamically render widget */}
                                 </div>
                               );
                             } else if (element.type === "text") {
@@ -122,6 +121,7 @@ const EditorPage = () => {
                       return <p key={element.id}>{element.title}</p>; // For non-widget elements (e.g., text)
                     }
                   })}
+                  <h6>{currentSlide.id}</h6>
                 </div>
               ))
             : null}
@@ -135,7 +135,7 @@ const EditorPage = () => {
             {currentSlide.layouts
               ? currentSlide.layouts.map((layoutObj) => {
                 return (
-                  <div key={layoutObj.layout} className="mt-4 w-full bg-white p-2">
+                  <div key={layoutObj.layout} className="mt-4 w-full bg-white p-2" onClick={() => setCurrentLayout(layoutObj.layout)}>
                     <h5 className="font-bold mb-2">{layoutObj.layout.charAt(0).toUpperCase() + layoutObj.layout.slice(1)} Layout</h5>
                     {layoutObj.elements.map((element) => {
                       if (element.type === "widget") {
