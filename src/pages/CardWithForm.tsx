@@ -20,38 +20,38 @@ const CardWithForm = () => {
   };
 
   return (
-    <Card className="w-[350px]">
+    <Card className="w-[400px] h-[430px] pt-6">
       <CardHeader>
-        <CardTitle>Create Portfolio Editor</CardTitle>
-        <CardDescription>Create your new dynamic report.</CardDescription>
+        <CardTitle className="text-2xl font-bold">Create Portfolio Editor</CardTitle> {/* Increased font size and weight */}
+        <CardDescription className="text-lg font-semibold">Create your new dynamic report.</CardDescription> {/* Increased font size and weight */}
       </CardHeader>
       <CardContent>
         <form>
-          <div className="grid w-full items-center gap-4">
-            <div className="flex flex-col space-y-1.5">
-              <Label htmlFor="name">Statement Name</Label>
-              <Input id="name" placeholder="Name of your statement" />
+          <div className="grid w-full items-center gap-6"> {/* Increased gap between items */}
+            <div className="flex flex-col space-y-2">
+              <Label htmlFor="name" className="text-xl font-semibold">Statement Name</Label> {/* Increased font size and weight */}
+              <Input id="name" placeholder="Name of your statement" className="text-xlg" /> {/* Increased input text size */}
             </div>
-            <div className="flex flex-col space-y-1.5">
-              <Label htmlFor="customer">Customer</Label>
+            <div className="flex flex-col space-y-2">
+              <Label htmlFor="customer" className="text-xl font-semibold">Customer</Label> {/* Increased font size and weight */}
               <Select onValueChange={(value) => setSelectedCustomer(value)}>
                 <SelectTrigger id="customer">
-                  <SelectValue placeholder="Select" />
+                  <SelectValue placeholder="Select" className="text-lg" />
                 </SelectTrigger>
                 <SelectContent position="popper">
-                  <SelectItem value="1">Shivam</SelectItem>
-                  <SelectItem value="2">Ritik</SelectItem>
-                  <SelectItem value="3">Yogendra</SelectItem>
-                  <SelectItem value="4">Samuel</SelectItem>
+                  <SelectItem value="1" className="text-lg">Shivam</SelectItem>
+                  <SelectItem value="2" className="text-lg">Ritik</SelectItem>
+                  <SelectItem value="3" className="text-lg">Yogendra</SelectItem>
+                  <SelectItem value="4" className="text-lg">Samuel</SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </div>
         </form>
       </CardContent>
-      <CardFooter className="flex justify-between">
-        <Button variant="outline">Cancel</Button>
-        <Button onClick={handleCreate}>Create</Button>
+      <CardFooter className="flex justify-between mt-5">
+        <Button variant="outline" className="text-lg font-semibold">Cancel</Button> {/* Increased font size and weight */}
+        <Button onClick={handleCreate} className="text-lg font-semibold">Create</Button> {/* Increased font size and weight */}
       </CardFooter>
     </Card>
   );

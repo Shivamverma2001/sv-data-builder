@@ -52,10 +52,10 @@ const PortfolioPage = () => {
 
   return (
     <div className="flex flex-col min-h-screen items-center justify-center bg-gray-100 space-y-6">
-      <Card className="w-[800px]">
+      <Card className="w-[1000px] h-[400px]">
         <CardHeader>
-          <CardTitle>Portfolio Editor</CardTitle>
-          <CardDescription>Manage your portfolio components for customer {id}</CardDescription>
+          <CardTitle className="text-3xl font-bold">Portfolio Editor</CardTitle> {/* Increased font size and weight */}
+          <CardDescription className="text-lg font-semibold">Manage your portfolio components for customer {id}</CardDescription> {/* Increased font size and weight */}
         </CardHeader>
         <CardContent>
           <ul className="grid grid-cols-2 gap-4"> {/* Use Tailwind CSS Grid */}
@@ -66,19 +66,19 @@ const PortfolioPage = () => {
                   id={item.id}
                   checked={selectedItems.includes(item.id)}
                   onChange={() => handleCheckboxChange(item.id)}
-                  className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  className="h-5 w-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                 />
-                <label htmlFor={item.id} className="text-gray-700 text-sm">
+                <label htmlFor={item.id} className="text-xl font-medium text-gray-700"> {/* Increased font size and weight */}
                   {item.label}
                 </label>
               </li>
             ))}
           </ul>
         </CardContent>
-        <CardFooter className="flex justify-between">
+        <CardFooter className="flex justify-between mt-5">
           {/* Cancel button calls router.back() to go back to the previous page */}
-          <Button variant="outline" onClick={handleCancel}>Cancel</Button>
-          <Button variant="outline" onClick={handleGenerate}>Generate</Button>
+          <Button variant="outline" onClick={handleCancel} className="text-lg font-semibold">Cancel</Button> {/* Increased font size and weight */}
+          <Button variant="outline" onClick={handleGenerate} className="text-lg font-semibold">Generate</Button> {/* Increased font size and weight */}
         </CardFooter>
       </Card>
     </div>
