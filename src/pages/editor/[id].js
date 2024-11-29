@@ -30,8 +30,8 @@ const EditorPage = () => {
 
   // Function to render widgets dynamically based on layout
   const renderWidget = (widget, renderLayout) => {
-    console.log(widget,renderLayout);
-    
+    console.log(widget, renderLayout);
+
     switch (widget.widgetType) {
       case "portfolioAllocation":
         return <PortfolioAllocation layout={renderLayout} />;
@@ -61,33 +61,42 @@ const EditorPage = () => {
           <div className="space-y-4 w-full">
             <ul className="space-y-2">
               {slides.map((slide) => (
-                slide.layouts && slide.layouts.length > 0 ? (
-                  slide.layouts
-                    .filter((layoutObj) => layoutObj.layout === currentLayout) // Filter layouts by the selected layout
-                    .map((layoutObj) => (
-                      <div key={layoutObj.layout} className="mt-4 w-full bg-white p-2">
-                        <h5 className="font-bold mb-2">{currentSlide.title}</h5>
-                        {layoutObj.elements.map((element) => {
-                          if (element.type === "widget") {
-                            return (
-                              <div key={element.id} className="mt-4 w-full">
-                                {renderWidget(element, currentLayout)} {/* Dynamically render widget */}
-                              </div>
-                            );
-                          } else if (element.type === "text") {
-                            return <p key={element.id}>{element.content}</p>; // For non-widget elements (e.g., text)
-                          } else {
-                            return null; // Add handling for other types of elements if needed
-                          }
-                        })}
-                      </div>
-                    ))
-                ) : (
-                  <div key={slide.id} className="mt-4 w-full">
-                    <h5>No layouts available for this slide.</h5>
-                  </div>
-                )
+                <div
+                  key={slide.id}
+                  onClick={() => {
+                    setCurrentSlide(slide);
+                    setCurrentLayout(slide.layouts[0].layout); // Reset layout to the first layout of the selected slide
+                  }}
+                >
+                  {slide.layouts && slide.layouts.length > 0 ? (
+                    slide.layouts
+                      .filter((layoutObj) => layoutObj.layout === currentLayout) // Filter layouts by the selected layout
+                      .map((layoutObj) => (
+                        <div key={layoutObj.layout} className="mt-4 w-full bg-white p-2">
+                          <h5 className="font-bold mb-2">{currentSlide.title}</h5>
+                          {layoutObj.elements.map((element) => {
+                            if (element.type === "widget") {
+                              return (
+                                <div key={element.id} className="mt-4 w-full">
+                                  {renderWidget(element, currentLayout)} {/* Dynamically render widget */}
+                                </div>
+                              );
+                            } else if (element.type === "text") {
+                              return <p key={element.id}>{element.content}</p>; // For non-widget elements (e.g., text)
+                            } else {
+                              return null; // Add handling for other types of elements if needed
+                            }
+                          })}
+                        </div>
+                      ))
+                  ) : (
+                    <div className="mt-4 w-full">
+                      <h5>No layouts available for this slide.</h5>
+                    </div>
+                  )}
+                </div>
               ))}
+
             </ul>
 
           </div>
@@ -120,7 +129,7 @@ const EditorPage = () => {
 
         {/* Layout Selector: Shows all layouts of the selected slide */}
         <div className="w-[20%] bg-gray-100 p-4 overflow-y-auto">
-        <h3 className="text-lg text-center font-semibold">Layout Selector</h3>
+          <h3 className="text-lg text-center font-semibold">Layout Selector</h3>
           <div className="space-y-4 w-full">
             {/* Loop through all layouts for the selected slide */}
             {currentSlide.layouts
@@ -132,7 +141,7 @@ const EditorPage = () => {
                       if (element.type === "widget") {
                         return (
                           <div key={element.id} className="mt-4 w-full p-2">
-                            {renderWidget(element,layoutObj.layout)} {/* Dynamically render widget */}
+                            {renderWidget(element, layoutObj.layout)} {/* Dynamically render widget */}
                           </div>
                         );
                       } else {
