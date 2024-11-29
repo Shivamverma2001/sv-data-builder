@@ -29,10 +29,12 @@ const EditorPage = () => {
   const [currentLayout, setCurrentLayout] = useState(currentSlide.layouts[0].layout); // Default to the first layout
 
   // Function to render widgets dynamically based on layout
-  const renderWidget = (widget) => {
+  const renderWidget = (widget, renderLayout) => {
+    console.log(widget,renderLayout);
+    
     switch (widget.widgetType) {
       case "portfolioAllocation":
-        return <PortfolioAllocation layout={currentLayout} />;
+        return <PortfolioAllocation layout={renderLayout} />;
       // Add more widget types as needed
       default:
         return null;
@@ -64,12 +66,12 @@ const EditorPage = () => {
                     .filter((layoutObj) => layoutObj.layout === currentLayout) // Filter layouts by the selected layout
                     .map((layoutObj) => (
                       <div key={layoutObj.layout} className="mt-4 w-full bg-white p-2">
-                        <h5 className="font-bold mb-2">{layoutObj.layout.charAt(0).toUpperCase() + layoutObj.layout.slice(1)} Layout</h5>
+                        <h5 className="font-bold mb-2">{currentSlide.title}</h5>
                         {layoutObj.elements.map((element) => {
                           if (element.type === "widget") {
                             return (
                               <div key={element.id} className="mt-4 w-full">
-                                {renderWidget(element)} {/* Dynamically render widget */}
+                                {renderWidget(element, currentLayout)} {/* Dynamically render widget */}
                               </div>
                             );
                           } else if (element.type === "text") {
@@ -99,16 +101,16 @@ const EditorPage = () => {
               .filter((layoutObj) => layoutObj.layout === currentLayout) // Only show the selected layout
               .map((layoutObj) => (
                 <div key={layoutObj.layout}>
-                  <h5 className="font-bold mb-2">{layoutObj.layout.charAt(0).toUpperCase() + layoutObj.layout.slice(1)} Layout</h5>
+                  <h1 className="font-bold text-3xl">{currentSlide.title}</h1>
                   {layoutObj.elements.map((element) => {
                     if (element.type === "widget") {
                       return (
                         <div key={element.id} className="mt-4 w-full">
-                          {renderWidget(element)} {/* Dynamically render widget */}
+                          {renderWidget(element, currentLayout)} {/* Dynamically render widget */}
                         </div>
                       );
                     } else {
-                      return <p key={element.id}>{element.content}</p>; // For non-widget elements (e.g., text)
+                      return <p key={element.id}>{element.title}</p>; // For non-widget elements (e.g., text)
                     }
                   })}
                 </div>
@@ -124,13 +126,13 @@ const EditorPage = () => {
             {currentSlide.layouts
               ? currentSlide.layouts.map((layoutObj) => {
                 return (
-                  <div key={layoutObj.layout} className="mt-4 w-full bg-white">
+                  <div key={layoutObj.layout} className="mt-4 w-full bg-white p-2">
                     <h5 className="font-bold mb-2">{layoutObj.layout.charAt(0).toUpperCase() + layoutObj.layout.slice(1)} Layout</h5>
                     {layoutObj.elements.map((element) => {
                       if (element.type === "widget") {
                         return (
                           <div key={element.id} className="mt-4 w-full p-2">
-                            {renderWidget(element)} {/* Dynamically render widget */}
+                            {renderWidget(element,layoutObj.layout)} {/* Dynamically render widget */}
                           </div>
                         );
                       } else {

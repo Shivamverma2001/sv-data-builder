@@ -45,7 +45,8 @@ const PortfolioAllocation = ({layout}) => {
   const [alignment,setAlignment] = useState("horizontal")
 
   const getChartSize = () => {
-    if (containerSize.width < 400 && alignment === "vertical") {
+    
+    if (containerSize.width < 400 && layout == "vertical") {
       // Smaller size for vertical layout when the container width is less than 400
       return { width: 200, height: 100 };  // Adjust these values as needed
     } else if (containerSize.width < 400) {
