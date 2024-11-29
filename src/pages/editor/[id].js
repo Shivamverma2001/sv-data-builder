@@ -68,7 +68,7 @@ const EditorPage = () => {
       </div>
 
       {/* Main Content */}
-      <div className="flex flex-grow">
+      <div className="flex flex-grow h-[80%] bg-gray-100">
         {/* Sidebar 1: This will show the widgets directly */}
         <div className="w-[20%] bg-gray-100 p-4 overflow-y-auto flex flex-col items-center justify-start">
           <h3 className="text-lg font-semibold">Slide Selector</h3>
