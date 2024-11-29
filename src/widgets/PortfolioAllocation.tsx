@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
-import { ResponsiveContainer, PieChart, Pie, Tooltip, AreaChart, Area, XAxis, YAxis, CartesianGrid, Legend } from "recharts";
+import { LayoutHorizontal, LayoutVertical } from "../layouts/PortfolioAllocationLayouts";
 
 const PortfolioAllocation = () => {
-  // Example data for the Pie charts
+  // Pie chart data (same as before)
   const pieData1 = [
     { name: 'Group A', value: 400 },
     { name: 'Group B', value: 300 },
@@ -24,7 +24,7 @@ const PortfolioAllocation = () => {
     { name: 'Group L', value: 400 },
   ];
 
-  // Example data for the Area chart
+  // Area chart data (same as before)
   const areaData = [
     { name: 'Jan', uv: 4000, pv: 2400, amt: 2400 },
     { name: 'Feb', uv: 3000, pv: 1398, amt: 2210 },
@@ -42,23 +42,29 @@ const PortfolioAllocation = () => {
 
   const containerRef = useRef(null);
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
+  const [alignment,setAlignment] = useState("horizontal")
 
-  // Logging the size for debugging
   const getChartSize = () => {
-    if (containerSize.width < 300) {
-      return { width: 240, height: 120 }; // Smaller size
+    if (containerSize.width < 400 && alignment === "vertical") {
+      // Smaller size for vertical layout when the container width is less than 400
+      return { width: 200, height: 100 };  // Adjust these values as needed
+    } else if (containerSize.width < 400) {
+      // Default smaller size for horizontal layout when the container width is less than 400
+      return { width: 240, height: 120 }; 
     } else if (containerSize.width > 300) {
-      return { width: 240, height: 350 }; // Larger size
+      // Larger size for widths above 300
+      return { width: 240, height: 400 }; 
     }
-    return { width: 240, height: 170 }; // Default fallback
+    // Default fallback for other cases
+    return { width: 240, height: 170 };
   };
+
 
   useEffect(() => {
     const updateSize = () => {
       if (containerRef.current) {
         const parentWidth = containerRef.current.offsetWidth;
         const parentHeight = containerRef.current.offsetHeight;
-        console.log("Container Size:", parentWidth, parentHeight); // Debug log
         setContainerSize({ width: parentWidth, height: parentHeight });
       }
     };
@@ -71,78 +77,34 @@ const PortfolioAllocation = () => {
     };
   }, []);
 
-  // We will use fixed width and height for testing
   const chartSize = getChartSize();
+  const customFontSize = containerSize.width < 300 ? 10 : 16;
 
-  // Set custom font size for tooltips and axis labels
-  const customFontSize = containerSize.width < 300 ? 10 : 16; // Dynamic font size based on container width
+  // Layout selection logic
+  const layout = "horizontal";  // Change this to 'vertical' to switch layout
 
   return (
     <div ref={containerRef} className="w-full h-full bg-lightgray p-1">
-      {/* Pie charts */}
-      <div className="flex justify-between w-full h-[50%] items-center">
-        {/* Pie Chart 1 */}
-        <ResponsiveContainer width={chartSize.width} height={(chartSize.height * 3) / 4}>
-          <PieChart>
-            <Pie
-              data={pieData1}
-              cx="50%"
-              cy="50%"
-              innerRadius={60}
-              outerRadius={80}
-              fill="#8884d8"
-              dataKey="value"
-            />
-            <Tooltip contentStyle={{ fontSize: customFontSize }} />
-          </PieChart>
-        </ResponsiveContainer>
-
-        {/* Pie Chart 2 */}
-        <ResponsiveContainer width={chartSize.width} height={(chartSize.height * 3) / 4}>
-          <PieChart>
-            <Pie
-              data={pieData2}
-              cx="50%"
-              cy="50%"
-              innerRadius={60}
-              outerRadius={80}
-              fill="#82ca9d"
-              dataKey="value"
-            />
-            <Tooltip contentStyle={{ fontSize: customFontSize }} />
-          </PieChart>
-        </ResponsiveContainer>
-
-        {/* Pie Chart 3 */}
-        <ResponsiveContainer width={chartSize.width} height={(chartSize.height * 3) / 4}>
-          <PieChart>
-            <Pie
-              data={pieData3}
-              cx="50%"
-              cy="50%"
-              innerRadius={60}
-              outerRadius={80}
-              fill="#ffc658"
-              dataKey="value"
-            />
-            <Tooltip contentStyle={{ fontSize: customFontSize }} />
-          </PieChart>
-        </ResponsiveContainer>
-      </div>
-
-      {/* Area chart */}
-      <div className="flex justify-center items-center w-full h-[50%]">
-        <ResponsiveContainer width="100%" height={chartSize.height}>
-          <AreaChart data={areaData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="name" tick={{ fontSize: customFontSize }} />
-            <YAxis tick={{ fontSize: customFontSize }} />
-            <Tooltip contentStyle={{ fontSize: customFontSize }} />
-            <Area type="monotone" dataKey="uv" stroke="#8884d8" fill="#8884d8" />
-            <Legend wrapperStyle={{ fontSize: customFontSize }} />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
+      {/* Render selected layout */}
+      {layout === alignment ? (
+        <LayoutHorizontal
+          pieData1={pieData1}
+          pieData2={pieData2}
+          pieData3={pieData3}
+          areaData={areaData}
+          chartSize={chartSize}
+          customFontSize={customFontSize}
+        />
+      ) : (
+        <LayoutVertical
+          pieData1={pieData1}
+          pieData2={pieData2}
+          pieData3={pieData3}
+          areaData={areaData}
+          chartSize={chartSize}
+          customFontSize={customFontSize}
+        />
+      )}
     </div>
   );
 };
