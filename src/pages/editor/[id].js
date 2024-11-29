@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import PortfolioAllocation from "../../widgets/PortfolioAllocation";
+import PortfolioAllocation from "../../widgets/PortfolioAllocation"; // Import PortfolioAllocation widget
 
 const EditorPage = () => {
   // List of slides with different elements including widgets
@@ -7,31 +7,32 @@ const EditorPage = () => {
     {
       id: 1,
       title: "Portfolio Allocation Widget",
-      elements: [
-        {
-          id: "portfolio-allocation",
-          type: "widget",
-          widgetType: "portfolioAllocation", // Reference the widget type for conditional rendering
-        },
+      content: "This is the content of the slide.",
+      layouts: [
+        { layout: "horizontal", elements: [{ id: "portfolio-allocation", type: "widget", widgetType: "portfolioAllocation" }] },
+        { layout: "vertical", elements: [{ id: "portfolio-allocation-2", type: "widget", widgetType: "portfolioAllocation" }] },
       ],
     },
     {
       id: 2,
-      title: "Portfolio Overview",
-      content: "Content of Slide 2",
+      title: "Portfolio Allocation Widget",
+      content: "This is the content of the slide.",
+      layouts: [
+        { layout: "horizontal", elements: [{ id: "portfolio-allocation", type: "widget", widgetType: "portfolioAllocation" }] },
+        { layout: "vertical", elements: [{ id: "portfolio-allocation-2", type: "widget", widgetType: "portfolioAllocation" }] },
+      ],
     },
-    { id: 3, title: "Slide 3", content: "Content of Slide 3" },
-    { id: 4, title: "Slide 4", content: "Content of Slide 4" },
   ];
 
-  // State to manage the currently selected slide
-  const [currentSlide, setCurrentSlide] = useState(slides[0]);
+  // State to manage the currently selected slide and layout
+  const [currentSlide, setCurrentSlide] = useState(slides[0]); // Default to the first slide
+  const [currentLayout, setCurrentLayout] = useState(currentSlide.layouts[0].layout); // Default to the first layout
 
-  // Function to render widgets dynamically
+  // Function to render widgets dynamically based on layout
   const renderWidget = (widget) => {
     switch (widget.widgetType) {
       case "portfolioAllocation":
-        return <PortfolioAllocation />;
+        return <PortfolioAllocation layout={currentLayout} />;
       // Add more widget types as needed
       default:
         return null;
@@ -54,68 +55,93 @@ const EditorPage = () => {
       <div className="flex flex-grow">
         {/* Sidebar 1: This will show the widgets directly */}
         <div className="w-[20%] bg-gray-100 p-4 overflow-y-auto flex flex-col items-center justify-start">
+          <h3 className="text-lg font-semibold">Slide Selector</h3>
           <div className="space-y-4 w-full">
-            {currentSlide.elements
-              ? currentSlide.elements.map((element) => {
-                console.log(element);
-                
-                  if (element.type === "widget") {
-                    return (
-                      <div key={element.id} className="mt-4 w-full bg-white">
-                        {renderWidget(element)} {/* Dynamically render widget */}
-                        <h6 className="font-bold mb-4">{element.title}</h6>
+            <ul className="space-y-2">
+              {slides.map((slide) => (
+                slide.layouts && slide.layouts.length > 0 ? (
+                  slide.layouts
+                    .filter((layoutObj) => layoutObj.layout === currentLayout) // Filter layouts by the selected layout
+                    .map((layoutObj) => (
+                      <div key={layoutObj.layout} className="mt-4 w-full bg-white p-2">
+                        <h5 className="font-bold mb-2">{layoutObj.layout.charAt(0).toUpperCase() + layoutObj.layout.slice(1)} Layout</h5>
+                        {layoutObj.elements.map((element) => {
+                          if (element.type === "widget") {
+                            return (
+                              <div key={element.id} className="mt-4 w-full">
+                                {renderWidget(element)} {/* Dynamically render widget */}
+                              </div>
+                            );
+                          } else if (element.type === "text") {
+                            return <p key={element.id}>{element.content}</p>; // For non-widget elements (e.g., text)
+                          } else {
+                            return null; // Add handling for other types of elements if needed
+                          }
+                        })}
                       </div>
-                    );
-                  }
-                  return null;
-                  
-                })
-                
+                    ))
+                ) : (
+                  <div key={slide.id} className="mt-4 w-full">
+                    <h5>No layouts available for this slide.</h5>
+                  </div>
+                )
+              ))}
+            </ul>
 
-              : null}
-              
           </div>
         </div>
 
-        {/* Canvas: Content area for the selected slide */}
+        {/* Canvas: Content area for the selected layout */}
         <div className="flex-grow bg-white border p-4 flex flex-col items-center justify-center h-[90%]">
-          {/* Render the elements dynamically for the selected slide */}
-          {currentSlide.elements ? (
-            <div className="flex flex-wrap justify-center gap-4 sm:w-[400px] md:w-full h-[100%]">
-              {/* Render widget if it exists */}
-              {currentSlide.elements.map((element) => {
-                if (element.type === "widget") {
-                  return (
-                    <div key={element.id} className="mt-4 w-full">
-                      {renderWidget(element)} {/* Dynamically render widget */}
-                    </div>
-                  );
-                } else {
-                  return <p key={element.id}>{element.content}</p>; // For non-widget elements (e.g., text)
-                }
-              })}
-            </div>
-          ) : (
-            <p className="text-gray-600">{currentSlide.content}</p> // Default content for slides without elements
-          )}
+          {/* Render the elements dynamically for the selected layout */}
+          {currentSlide.layouts
+            ? currentSlide.layouts
+              .filter((layoutObj) => layoutObj.layout === currentLayout) // Only show the selected layout
+              .map((layoutObj) => (
+                <div key={layoutObj.layout}>
+                  <h5 className="font-bold mb-2">{layoutObj.layout.charAt(0).toUpperCase() + layoutObj.layout.slice(1)} Layout</h5>
+                  {layoutObj.elements.map((element) => {
+                    if (element.type === "widget") {
+                      return (
+                        <div key={element.id} className="mt-4 w-full">
+                          {renderWidget(element)} {/* Dynamically render widget */}
+                        </div>
+                      );
+                    } else {
+                      return <p key={element.id}>{element.content}</p>; // For non-widget elements (e.g., text)
+                    }
+                  })}
+                </div>
+              ))
+            : null}
         </div>
 
-        {/* Sidebar 2: Optionally add other content */}
+        {/* Layout Selector: Shows all layouts of the selected slide */}
         <div className="w-[20%] bg-gray-100 p-4 overflow-y-auto">
-          <h3 className="font-bold mb-4">Sidebar 2</h3>
-          <ul className="space-y-2">
-            {slides.map((slide) => (
-              <li
-                key={slide.id}
-                className={`p-2 border rounded cursor-pointer ${
-                  currentSlide.id === slide.id ? "bg-blue-100" : ""
-                }`}
-                onClick={() => setCurrentSlide(slide)} // Set the selected slide
-              >
-                {slide.title}
-              </li>
-            ))}
-          </ul>
+        <h3 className="text-lg text-center font-semibold">Layout Selector</h3>
+          <div className="space-y-4 w-full">
+            {/* Loop through all layouts for the selected slide */}
+            {currentSlide.layouts
+              ? currentSlide.layouts.map((layoutObj) => {
+                return (
+                  <div key={layoutObj.layout} className="mt-4 w-full bg-white">
+                    <h5 className="font-bold mb-2">{layoutObj.layout.charAt(0).toUpperCase() + layoutObj.layout.slice(1)} Layout</h5>
+                    {layoutObj.elements.map((element) => {
+                      if (element.type === "widget") {
+                        return (
+                          <div key={element.id} className="mt-4 w-full p-2">
+                            {renderWidget(element)} {/* Dynamically render widget */}
+                          </div>
+                        );
+                      } else {
+                        return <p key={element.id}>{element.content}</p>; // For non-widget elements (e.g., text)
+                      }
+                    })}
+                  </div>
+                );
+              })
+              : null}
+          </div>
         </div>
       </div>
     </div>

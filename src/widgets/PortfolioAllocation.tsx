@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { LayoutHorizontal, LayoutVertical } from "../layouts/PortfolioAllocationLayouts";
 
-const PortfolioAllocation = () => {
+const PortfolioAllocation = ({layout}) => {
   // Pie chart data (same as before)
   const pieData1 = [
     { name: 'Group A', value: 400 },
@@ -80,8 +80,8 @@ const PortfolioAllocation = () => {
   const chartSize = getChartSize();
   const customFontSize = containerSize.width < 300 ? 10 : 16;
 
-  // Layout selection logic
-  const layout = "horizontal";  // Change this to 'vertical' to switch layout
+  // // Layout selection logic
+  // const layout = "horizontal";  // Change this to 'vertical' to switch layout
 
   return (
     <div ref={containerRef} className="w-full h-full bg-lightgray p-1">
