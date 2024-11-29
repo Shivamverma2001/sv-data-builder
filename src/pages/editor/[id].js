@@ -31,8 +31,6 @@ const EditorPage = () => {
 
   // Function to render widgets dynamically based on layout
   const renderWidget = (widget, renderLayout) => {
-    console.log(widget, renderLayout);
-
     switch (widget.widgetType) {
       case "portfolioAllocation":
         return <PortfolioAllocation layout={renderLayout} />;
@@ -67,13 +65,20 @@ const EditorPage = () => {
                   onClick={() => {
                     setCurrentSlide(slide);
                   }}
+                  className={`
+                    mt-4 w-full p-2 bg-white
+                    cursor-pointer
+                    ${currentSlide.id === slide.id ? 'border-4 border-blue-500' : 'hover:border-2 hover:border-light-blue-500'}
+                    transition-all duration-300 ease-in-out
+                  `}
                 >
+                  <h5 className="font-bold">{slide.title}</h5>
+                  {/* Render the layouts for the selected slide */}
                   {slide.layouts && slide.layouts.length > 0 ? (
                     slide.layouts
                       .filter((layoutObj) => layoutObj.layout === currentLayout) // Filter layouts by the selected layout
                       .map((layoutObj) => (
-                        <div key={layoutObj.layout} className="mt-4 w-full bg-white p-2">
-                          <h5 className="font-bold mb-2">{currentSlide.title}</h5>
+                        <div key={layoutObj.layout} className="mt-4 w-full">
                           {layoutObj.elements.map((element) => {
                             if (element.type === "widget") {
                               return (
@@ -96,9 +101,7 @@ const EditorPage = () => {
                   )}
                 </div>
               ))}
-
             </ul>
-
           </div>
         </div>
 
@@ -136,7 +139,15 @@ const EditorPage = () => {
             {currentSlide.layouts
               ? currentSlide.layouts.map((layoutObj) => {
                 return (
-                  <div key={layoutObj.layout} className="mt-4 w-full bg-white p-2" onClick={() => setCurrentLayout(layoutObj.layout)}>
+                  <div
+                    key={layoutObj.layout}
+                    className={`
+                      mt-4 w-full p-2 bg-white cursor-pointer
+                      ${currentLayout === layoutObj.layout ? 'border-4 border-blue-500' : 'hover:border-2 hover:border-light-blue-500'}
+                      transition-all duration-300 ease-in-out
+                    `}
+                    onClick={() => setCurrentLayout(layoutObj.layout)}
+                  >
                     <h5 className="font-bold mb-2">{layoutObj.layout.charAt(0).toUpperCase() + layoutObj.layout.slice(1)} Layout</h5>
                     {layoutObj.elements.map((element) => {
                       if (element.type === "widget") {
