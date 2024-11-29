@@ -109,7 +109,7 @@ const EditorPage = () => {
             ? currentSlide.layouts
               .filter((layoutObj) => layoutObj.layout === currentLayout) // Only show the selected layout
               .map((layoutObj) => (
-                <div key={layoutObj.layout}>
+                <div key={layoutObj.layout} className="w-[97%] h-[90%]">
                   <h1 className="font-bold text-3xl">{currentSlide.title}</h1>
                   {layoutObj.elements.map((element) => {
                     if (element.type === "widget") {
