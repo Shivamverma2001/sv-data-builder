@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
-import { LayoutHorizontal, LayoutVertical } from "../layouts/PortfolioAllocationLayouts";
+import { LayoutHorizontal, LayoutVertical, LayoutReverseHorizontal } from "../layouts/PortfolioAllocationLayouts";
 
-const PortfolioAllocation = ({layout}) => {
+const PortfolioAllocation = ({ layout }) => {
   // Pie chart data (same as before)
   const pieData1 = [
     { name: 'Group A', value: 400 },
@@ -42,24 +42,17 @@ const PortfolioAllocation = ({layout}) => {
 
   const containerRef = useRef(null);
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
-  const [alignment,setAlignment] = useState("horizontal")
 
   const getChartSize = () => {
-    
-    if (containerSize.width < 400 && layout == "vertical") {
-      // Smaller size for vertical layout when the container width is less than 400
-      return { width: 200, height: 100 };  // Adjust these values as needed
+    if (containerSize.width < 400 && layout === "vertical") {
+      return { width: 200, height: 100 };
     } else if (containerSize.width < 400) {
-      // Default smaller size for horizontal layout when the container width is less than 400
-      return { width: 240, height: 120 }; 
+      return { width: 240, height: 120 };
     } else if (containerSize.width > 300) {
-      // Larger size for widths above 300
-      return { width: 240, height: 400 }; 
+      return { width: 240, height: 400 };
     }
-    // Default fallback for other cases
     return { width: 240, height: 170 };
   };
-
 
   useEffect(() => {
     const updateSize = () => {
@@ -81,13 +74,10 @@ const PortfolioAllocation = ({layout}) => {
   const chartSize = getChartSize();
   const customFontSize = containerSize.width < 300 ? 10 : 16;
 
-  // // Layout selection logic
-  // const layout = "horizontal";  // Change this to 'vertical' to switch layout
-
   return (
     <div ref={containerRef} className="w-full h-full bg-lightgray p-1">
       {/* Render selected layout */}
-      {layout === alignment ? (
+      {layout === "horizontal" && (
         <LayoutHorizontal
           pieData1={pieData1}
           pieData2={pieData2}
@@ -96,8 +86,19 @@ const PortfolioAllocation = ({layout}) => {
           chartSize={chartSize}
           customFontSize={customFontSize}
         />
-      ) : (
+      )}
+      {layout === "vertical" && (
         <LayoutVertical
+          pieData1={pieData1}
+          pieData2={pieData2}
+          pieData3={pieData3}
+          areaData={areaData}
+          chartSize={chartSize}
+          customFontSize={customFontSize}
+        />
+      )}
+      {layout === "reverseHorizontal" && (
+        <LayoutReverseHorizontal
           pieData1={pieData1}
           pieData2={pieData2}
           pieData3={pieData3}
