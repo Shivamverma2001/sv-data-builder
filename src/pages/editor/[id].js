@@ -25,9 +25,16 @@ const EditorPage = () => {
     },
   ];
 
-  // State to manage the currently selected slide and layout
+  // State to manage the currently selected slide
   const [currentSlide, setCurrentSlide] = useState(slides[0]); // Default to the first slide
-  const [currentLayout, setCurrentLayout] = useState(currentSlide.layouts[0].layout); // Default to the first layout
+
+  // State to manage the layouts for each slide (keyed by slide ID)
+  const [slideLayouts, setSlideLayouts] = useState(
+    slides.reduce((acc, slide) => {
+      acc[slide.id] = slide.layouts[0].layout; // Default to the first layout for each slide
+      return acc;
+    }, {})
+  );
 
   // Function to render widgets dynamically based on layout
   const renderWidget = (widget, renderLayout) => {
@@ -38,6 +45,14 @@ const EditorPage = () => {
       default:
         return null;
     }
+  };
+
+  // Function to handle layout change for a specific slide
+  const handleLayoutChange = (slideId, newLayout) => {
+    setSlideLayouts((prevLayouts) => ({
+      ...prevLayouts,
+      [slideId]: newLayout, // Update the layout for the specific slide
+    }));
   };
 
   return (
@@ -76,7 +91,7 @@ const EditorPage = () => {
                   {/* Render the layouts for the selected slide */}
                   {slide.layouts && slide.layouts.length > 0 ? (
                     slide.layouts
-                      .filter((layoutObj) => layoutObj.layout === currentLayout) // Filter layouts by the selected layout
+                      .filter((layoutObj) => layoutObj.layout === slideLayouts[slide.id]) // Filter layouts by the selected layout of this slide
                       .map((layoutObj) => (
                         <div key={layoutObj.layout} className="mt-4 w-full">
                           {layoutObj.elements.map((element) => {
@@ -110,7 +125,7 @@ const EditorPage = () => {
           {/* Render the elements dynamically for the selected layout */}
           {currentSlide.layouts
             ? currentSlide.layouts
-              .filter((layoutObj) => layoutObj.layout === currentLayout) // Only show the selected layout
+              .filter((layoutObj) => layoutObj.layout === slideLayouts[currentSlide.id]) // Only show the selected layout for the current slide
               .map((layoutObj) => (
                 <div key={layoutObj.layout} className="w-[97%] h-[90%]">
                   <h1 className="font-bold text-3xl">{currentSlide.title}</h1>
@@ -118,7 +133,7 @@ const EditorPage = () => {
                     if (element.type === "widget") {
                       return (
                         <div key={element.id} className="mt-4 w-full">
-                          {renderWidget(element, currentLayout)} {/* Dynamically render widget */}
+                          {renderWidget(element, slideLayouts[currentSlide.id])} {/* Dynamically render widget */}
                         </div>
                       );
                     } else {
@@ -143,10 +158,10 @@ const EditorPage = () => {
                     key={layoutObj.layout}
                     className={`
                       mt-4 w-full p-2 bg-white cursor-pointer
-                      ${currentLayout === layoutObj.layout ? 'border-4 border-blue-500' : 'hover:border-2 hover:border-light-blue-500'}
+                      ${slideLayouts[currentSlide.id] === layoutObj.layout ? 'border-4 border-blue-500' : 'hover:border-2 hover:border-light-blue-500'}
                       transition-all duration-300 ease-in-out
                     `}
-                    onClick={() => setCurrentLayout(layoutObj.layout)}
+                    onClick={() => handleLayoutChange(currentSlide.id, layoutObj.layout)}
                   >
                     <h5 className="font-bold mb-2">{layoutObj.layout.charAt(0).toUpperCase() + layoutObj.layout.slice(1)} Layout</h5>
                     {layoutObj.elements.map((element) => {
