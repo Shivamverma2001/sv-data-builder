@@ -86,7 +86,7 @@ const EditorPage = () => {
               alt="Background Color"
               className="w-8 h-8 mb-2 transition-all duration-300 ease-in-out hover:scale-110"
             />
-            <span className="font-semibold text-xs">Color</span>
+            <span className="font-semibold text-xs">Background</span>
           </button>
           <button className="flex flex-col items-center p-2 justify-center hover:bg-gray-200 hover:scale-105 transition-all duration-300 ease-in-out">
             <img
@@ -95,6 +95,30 @@ const EditorPage = () => {
               className="w-8 h-8 mb-2 transition-all duration-300 ease-in-out hover:scale-110"
             />
             <span className="font-semibold text-xs">Image</span>
+          </button>
+          <button className="flex flex-col items-center p-2 justify-center hover:bg-gray-200 hover:scale-105 transition-all duration-300 ease-in-out">
+            <img
+              src="/shapes.png"
+              alt="Shapes"
+              className="w-8 h-8 mb-2 transition-all duration-300 ease-in-out hover:scale-110"
+            />
+            <span className="font-semibold text-xs">Shape</span>
+          </button>
+          <button className="flex flex-col items-center p-2 justify-center hover:bg-gray-200 hover:scale-105 transition-all duration-300 ease-in-out">
+            <img
+              src="/fontColor.png"
+              alt="Font Color"
+              className="w-8 h-8 mb-2 transition-all duration-300 ease-in-out hover:scale-110"
+            />
+            <span className="font-semibold text-xs">Color</span>
+          </button>
+          <button className="flex flex-col items-center p-2 justify-center hover:bg-gray-200 hover:scale-105 transition-all duration-300 ease-in-out">
+            <img
+              src="/font.png"
+              alt="Font"
+              className="w-8 h-8 mb-2 transition-all duration-300 ease-in-out hover:scale-110"
+            />
+            <span className="font-semibold text-xs">Font</span>
           </button>
         </div>
 
