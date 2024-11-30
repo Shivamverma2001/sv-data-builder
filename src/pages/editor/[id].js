@@ -184,7 +184,7 @@ const EditorPage = () => {
                   }}
                   className={`
                     mt-4 p-2 bg-white w-[200px] h-[150px]
-                    cursor-pointer
+                    cursor-pointer rounded-lg
                     ${currentSlide.id === slide.id ? 'border-4 border-blue-500' : 'hover:border-2 hover:border-light-blue-500'}
                     shadow-md hover:shadow-lg transition-all duration-300 ease-in-out
                   `}
@@ -263,10 +263,10 @@ const EditorPage = () => {
                   <div
                     key={layoutObj.layout}
                     className={`
-    mt-4 w-[300px] h-[250px] p-2 bg-white cursor-pointer
-    ${slideLayouts[currentSlide.id] === layoutObj.layout ? 'border-4 border-blue-500' : 'hover:border-2 hover:border-light-blue-500'}
-     shadow-md hover:shadow-lg transition-all duration-300 ease-in-out
-  `}
+                      mt-4 w-[300px] h-[250px] p-2 bg-white cursor-pointer
+                      ${slideLayouts[currentSlide.id] === layoutObj.layout ? 'border-4 border-blue-500' : 'hover:border-2 hover:border-light-blue-500'}
+                      shadow-md hover:shadow-lg transition-all duration-300 ease-in-out rounded-lg¯
+                    `}
                     onClick={() => handleLayoutChange(currentSlide.id, layoutObj.layout)}
                   >
                     <h5 className="font-bold mb-2">{layoutObj.layout.charAt(0).toUpperCase() + layoutObj.layout.slice(1)} Layout</h5>
