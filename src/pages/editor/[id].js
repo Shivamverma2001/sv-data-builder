@@ -62,7 +62,7 @@ const EditorPage = () => {
       {/* Toolbar */}
       <div className="h-[10%] w-full flex items-center border-b-2 border-gray-300 justify-between px-4" style={{ backgroundColor: "#f5f5f5" }}>
         {/* First Div for Logo */}
-        <div className="w-1/3">
+        <div className="w-[10%]">
           <img
             src="/valuefylogo.png" // Replace with your logo image source
             alt="Logo"
@@ -71,7 +71,7 @@ const EditorPage = () => {
         </div>
 
         {/* Second Div for Buttons */}
-        <div className="flex items-center justify-center space-x-4 w-1/3">
+        <div className="flex items-center justify-center space-x-4 w-[50%]">
           <button className="flex flex-col items-center p-2 justify-center hover:bg-gray-200 hover:scale-105 transition-all duration-300 ease-in-out">
             <img
               src="/template.png"
@@ -99,9 +99,15 @@ const EditorPage = () => {
         </div>
 
         {/* Third Div for Additional Buttons (Optional) */}
-        <div className="flex items-center justify-end w-1/3">
-          <button className="p-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition-all duration-300">
-            Additional Button
+        <div className="flex items-center justify-between w-[20%]">
+          <button className="p-2 bg-white rounded-md font-semibold text-center shadow-md hover:bg-gray-300 hover:shadow-lg transition-all duration-300">
+            Dashboard
+          </button>
+          <button className="p-2 bg-white rounded-md font-semibold text-center shadow-md hover:bg-gray-300 hover:shadow-lg transition-all duration-300">
+            Email
+          </button>
+          <button className="p-2 bg-white rounded-md font-semibold text-center shadow-md hover:bg-gray-300 hover:shadow-lg transition-all duration-300">
+            Schedule
           </button>
         </div>
       </div>
