@@ -60,30 +60,68 @@ const EditorPage = () => {
   return (
     <div className="h-screen w-full flex flex-col">
       {/* Toolbar */}
-      <div className="h-[10%] w-full flex items-center justify-between px-4" style={{ backgroundColor: "white" }}>
-        <h2 className="text-lg font-semibold">Toolbar</h2>
-        <div className="flex space-x-4">
-          <button className="p-2 bg-blue-500 text-white rounded">Tool 1</button>
-          <button className="p-2 bg-blue-500 text-white rounded">Tool 2</button>
-          <button className="p-2 bg-blue-500 text-white rounded">Tool 3</button>
+      <div className="h-[10%] w-full flex items-center border-b-2 border-gray-300 justify-between px-4" style={{ backgroundColor: "#f5f5f5" }}>
+        {/* First Div for Logo */}
+        <div className="w-1/3">
+          <img
+            src="/valuefylogo.png" // Replace with your logo image source
+            alt="Logo"
+            className="h-10" // Adjust the size of the logo
+          />
+        </div>
+
+        {/* Second Div for Buttons */}
+        <div className="flex items-center justify-center space-x-4 w-1/3">
+          <button className="flex flex-col items-center p-2 justify-center hover:bg-gray-200 hover:scale-105 transition-all duration-300 ease-in-out">
+            <img
+              src="/template.png"
+              alt="Tool Icon"
+              className="w-8 h-8 mb-2 transition-all duration-300 ease-in-out hover:scale-110"
+            />
+            <span className="font-semibold text-xs">Template</span>
+          </button>
+          <button className="flex flex-col items-center p-2 justify-center hover:bg-gray-200 hover:scale-105 transition-all duration-300 ease-in-out">
+            <img
+              src="/colorpalet.png"
+              alt="Background Color"
+              className="w-8 h-8 mb-2 transition-all duration-300 ease-in-out hover:scale-110"
+            />
+            <span className="font-semibold text-xs">Color</span>
+          </button>
+          <button className="flex flex-col items-center p-2 justify-center hover:bg-gray-200 hover:scale-105 transition-all duration-300 ease-in-out">
+            <img
+              src="/background.png"
+              alt="Background Image"
+              className="w-8 h-8 mb-2 transition-all duration-300 ease-in-out hover:scale-110"
+            />
+            <span className="font-semibold text-xs">Image</span>
+          </button>
+        </div>
+
+        {/* Third Div for Additional Buttons (Optional) */}
+        <div className="flex items-center justify-end w-1/3">
+          <button className="p-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition-all duration-300">
+            Additional Button
+          </button>
         </div>
       </div>
 
+
       {/* Main Content */}
       <div className="flex flex-grow h-[80%] w-[100%]" style={{ backgroundColor: "#f5f5f5" }}>
-      <button
-  className="absolute z-10 p-2 top-24 left-2 hover:shadow-md transition-all duration-200 rounded"
-  style={{ backgroundColor: isSidebarOpen ? "#f5f5f5" : "#f5f5f5" }}
-  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#f5f5f5")}
-  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = isSidebarOpen ? "#f5f5f5" : "transparent")}
-  onClick={() => setIsSidebarOpen(!isSidebarOpen)}
->
-  <img
-    src={isSidebarOpen ? "/sidebarClose.png" : "/sidebarOpen.png"}
-    alt={isSidebarOpen ? "Close Sidebar" : "Open Sidebar"}
-    className="w-6 h-6"
-  />
-</button>
+        <button
+          className="absolute z-10 p-2 top-24 left-2 hover:shadow-md transition-all duration-200 rounded"
+          style={{ backgroundColor: isSidebarOpen ? "#f5f5f5" : "#f5f5f5" }}
+          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#f5f5f5")}
+          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = isSidebarOpen ? "#f5f5f5" : "transparent")}
+          onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+        >
+          <img
+            src={isSidebarOpen ? "/sidebarClose.png" : "/sidebarOpen.png"}
+            alt={isSidebarOpen ? "Close Sidebar" : "Open Sidebar"}
+            className="w-6 h-6"
+          />
+        </button>
         {/* Sidebar 1: This will show the widgets directly */}
         <div className={`${isSidebarOpen ? "w-[250px] p-4" : "w-0 p-0"
           } transition-all duration-300 overflow-hidden border-r-2 border-gray-300`} style={{ backgroundColor: "#f5f5f5" }}>
@@ -175,14 +213,14 @@ const EditorPage = () => {
               ? currentSlide.layouts.map((layoutObj) => {
                 return (
                   <div
-  key={layoutObj.layout}
-  className={`
+                    key={layoutObj.layout}
+                    className={`
     mt-4 w-[300px] h-[250px] p-2 bg-white cursor-pointer
     ${slideLayouts[currentSlide.id] === layoutObj.layout ? 'border-4 border-blue-500' : 'hover:border-2 hover:border-light-blue-500'}
      shadow-md hover:shadow-lg transition-all duration-300 ease-in-out
   `}
-  onClick={() => handleLayoutChange(currentSlide.id, layoutObj.layout)}
->
+                    onClick={() => handleLayoutChange(currentSlide.id, layoutObj.layout)}
+                  >
                     <h5 className="font-bold mb-2">{layoutObj.layout.charAt(0).toUpperCase() + layoutObj.layout.slice(1)} Layout</h5>
                     {layoutObj.elements.map((element) => {
                       if (element.type === "widget") {
