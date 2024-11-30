@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import PortfolioAllocation from "../../widgets/PortfolioAllocation"; // Import PortfolioAllocation widget
+import CoverSlide from '../../widgets/CoverSlide';
 
 const EditorPage = () => {
   const router = useRouter();
@@ -10,6 +11,17 @@ const EditorPage = () => {
   const slides = [
     {
       id: 1,
+      title: "Cover Slide",
+      content: "Cover Slide",
+      filterKey: "coverSlide",
+      layouts: [
+        { layout: "horizontal", backgroundImage: "/coverImage1.png", elements: [{ id: "cover-slide-1", type: "widget", widgetType: "coverSlide" }], },
+        { layout: "vertical", backgroundImage: "/coverImage2.png", elements: [{ id: "cover-slide-1", type: "widget", widgetType: "coverSlide" }], },
+        { layout: "reverseHorizontal", backgroundImage: "/coverImage3.png", elements: [{ id: "cover-slide-1", type: "widget", widgetType: "coverSlide" }], },
+      ],
+    },
+    {
+      id: 2,
       title: "Portfolio Allocation Widget",
       content: "This is the content of the slide.",
       filterKey: "portfolioAllocation",
@@ -20,8 +32,8 @@ const EditorPage = () => {
       ],
     },
     {
-      id: 2,
-      title: "Portfolio Allocation Widget",
+      id: 3,
+      title: "Performance Review",
       content: "This is the content of the slide.",
       filterKey: "performanceReview",
       layouts: [
@@ -46,21 +58,22 @@ const EditorPage = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   useEffect(() => {
-    console.log("selectedItemsArray:", selectedItemsArray); // Debugging
-
     if (selectedItemsArray.length > 0) {
       // Filter slides where the filterKey matches one of the selectedItems
-      const filteredSlides = slides.filter(slide => selectedItemsArray.includes(slide.filterKey));
+      const filteredSlides = slides.filter(
+        (slide) => selectedItemsArray.includes(slide.filterKey) || slide.id === 1
+      );
       setCurrentSlides(filteredSlides);
-      console.log("Filtered slides:", filteredSlides); // Debugging
     }
-  }, [selectedItems]);
+  }, [selectedItemsArray, slides]);
 
   // Function to render widgets dynamically based on layout
   const renderWidget = (widget, renderLayout) => {
     switch (widget.widgetType) {
       case "portfolioAllocation":
         return <PortfolioAllocation layout={renderLayout} />;
+      case "coverSlide":
+        return <CoverSlide backgroundImage={renderLayout.backgroundImage} layout={renderLayout} />;
       // Add more widget types as needed
       default:
         return null;
@@ -189,17 +202,15 @@ const EditorPage = () => {
                     shadow-md hover:shadow-lg transition-all duration-300 ease-in-out
                   `}
                 >
-                  <h5 className="font-bold">{slide.title}</h5>
-                  {/* Render the layouts for the selected slide */}
                   {slide.layouts && slide.layouts.length > 0 ? (
                     slide.layouts
                       .filter((layoutObj) => layoutObj.layout === slideLayouts[slide.id]) // Filter layouts by the selected layout of this slide
                       .map((layoutObj) => (
-                        <div key={layoutObj.layout} className="mt-4 w-full">
+                        <div key={layoutObj.layout} className="h-full w-full">
                           {layoutObj.elements.map((element) => {
                             if (element.type === "widget") {
                               return (
-                                <div key={element.id} className="mt-4 w-full">
+                                <div key={element.id} className="h-full w-full">
                                   {renderWidget(element, layoutObj.layout)} {/* Dynamically render widget */}
                                 </div>
                               );
@@ -226,18 +237,17 @@ const EditorPage = () => {
         <div className={`${isSidebarOpen ? "w-[60%]" : "w-[80%]"
           }
           flex-grow  border p-4 flex mt-auto mb-auto items-center justify-center h-[80%]`} style={{ backgroundColor: "#f5f5f5" }}>
-          <div className="flex-grow w-[95%] bg-white border p-4 flex flex-col items-center justify-center h-[90%] shadow-md hover:shadow-lg transition-all duration-300 ease-in-out">
+          <div className="flex-grow w-[95%] bg-white border  h-[90%] shadow-md hover:shadow-lg transition-all duration-300 ease-in-out">
             {/* Render the elements dynamically for the selected layout */}
             {currentSlide.layouts
               ? currentSlide.layouts
                 .filter((layoutObj) => layoutObj.layout === slideLayouts[currentSlide.id]) // Only show the selected layout for the current slide
                 .map((layoutObj) => (
-                  <div key={layoutObj.layout} className="w-[80%] h-[80%]">
-                    <h1 className="font-bold text-3xl">{currentSlide.title}</h1>
+                  <div key={layoutObj.layout} className="w-full h-full">
                     {layoutObj.elements.map((element) => {
                       if (element.type === "widget") {
                         return (
-                          <div key={element.id} className="mt-4 w-full">
+                          <div key={element.id} className="w-full h-full">
                             {renderWidget(element, slideLayouts[currentSlide.id])} {/* Dynamically render widget */}
                           </div>
                         );
@@ -263,17 +273,16 @@ const EditorPage = () => {
                   <div
                     key={layoutObj.layout}
                     className={`
-                      mt-4 w-[300px] h-[250px] p-2 bg-white cursor-pointer
+                      mt-4 w-[300px] h-[250px] bg-white cursor-pointer
                       ${slideLayouts[currentSlide.id] === layoutObj.layout ? 'border-4 border-blue-500' : 'hover:border-2 hover:border-light-blue-500'}
                       shadow-md hover:shadow-lg transition-all duration-300 ease-in-out rounded-lg¯
                     `}
                     onClick={() => handleLayoutChange(currentSlide.id, layoutObj.layout)}
                   >
-                    <h5 className="font-bold mb-2">{layoutObj.layout.charAt(0).toUpperCase() + layoutObj.layout.slice(1)} Layout</h5>
                     {layoutObj.elements.map((element) => {
                       if (element.type === "widget") {
                         return (
-                          <div key={element.id} className="mt-4 w-full p-2">
+                          <div key={element.id} className="w-full h-full">
                             {renderWidget(element, layoutObj.layout)} {/* Dynamically render widget */}
                           </div>
                         );
