@@ -131,7 +131,7 @@ const EditorPage = () => {
         {/* Sidebar 1: This will show the widgets directly */}
         <div className={`${isSidebarOpen ? "w-[250px] p-4" : "w-0 p-0"
           } transition-all duration-300 overflow-hidden border-r-2 border-gray-300`} style={{ backgroundColor: "#f5f5f5" }}>
-          <h3 className="text-lg font-semibold text-right mt-2">Slide Selector</h3>
+          <h3 className="text-md font-semibold text-right mt-2">Slide Selector</h3>
           <div className="space-y-4 w-full">
             <ul className="space-y-2">
               {slides.map((slide) => (
@@ -212,7 +212,7 @@ const EditorPage = () => {
 
         {/* Layout Selector: Shows all layouts of the selected slide */}
         <div className="w-[350px] border-l-2 border-gray-300 p-4 overflow-y-auto" style={{ backgroundColor: "#f5f5f5" }}>
-          <h3 className="text-lg font-semibold">Layout Selector</h3>
+          <h3 className="text-md font-semibold">Layout Selector</h3>
           <div className="space-y-4 w-full">
             {/* Loop through all layouts for the selected slide */}
             {currentSlide.layouts
