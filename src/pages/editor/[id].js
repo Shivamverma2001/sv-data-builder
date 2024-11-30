@@ -278,7 +278,7 @@ const EditorPage = () => {
 
         {/* Layout Selector: Shows all layouts of the selected slide */}
         <div className={`${isLayoutbarOpen ? "w-[350px] p-4" : "w-0 p-0"
-          } transition-all duration-300 overflow-hidden border-r-2 border-gray-300`} style={{ backgroundColor: "#f5f5f5" }}>
+          } transition-all duration-300 overflow-hidden border-l-2 border-gray-300`} style={{ backgroundColor: "#f5f5f5" }}>
           <h3 className="text-md font-semibold sticky top-0 h-[5%] z-10 p-2" style={{ backgroundColor: "#f5f5f5" }}>Layout Selector</h3>
           <div className="space-y-4 w-full">
             {/* Loop through all layouts for the selected slide */}
