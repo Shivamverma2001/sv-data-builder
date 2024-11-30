@@ -1,13 +1,18 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useRouter } from "next/router";
 import PortfolioAllocation from "../../widgets/PortfolioAllocation"; // Import PortfolioAllocation widget
 
 const EditorPage = () => {
+  const router = useRouter();
+  const { selectedItems } = router.query;
+  const selectedItemsArray = Array.isArray(selectedItems) ? selectedItems : selectedItems?.split(",") || [];
   // List of slides with different elements including widgets
   const slides = [
     {
       id: 1,
       title: "Portfolio Allocation Widget",
       content: "This is the content of the slide.",
+      filterKey: "portfolioAllocation",
       layouts: [
         { layout: "horizontal", elements: [{ id: "portfolio-allocation", type: "widget", widgetType: "portfolioAllocation" }] },
         { layout: "vertical", elements: [{ id: "portfolio-allocation-2", type: "widget", widgetType: "portfolioAllocation" }] },
@@ -18,6 +23,7 @@ const EditorPage = () => {
       id: 2,
       title: "Portfolio Allocation Widget",
       content: "This is the content of the slide.",
+      filterKey: "performanceReview",
       layouts: [
         { layout: "horizontal", elements: [{ id: "portfolio-allocation", type: "widget", widgetType: "portfolioAllocation" }] },
         { layout: "vertical", elements: [{ id: "portfolio-allocation-2", type: "widget", widgetType: "portfolioAllocation" }] },
@@ -27,6 +33,7 @@ const EditorPage = () => {
 
   // State to manage the currently selected slide
   const [currentSlide, setCurrentSlide] = useState(slides[0]); // Default to the first slide
+  const [currentSlides, setCurrentSlides] = useState([]);
 
   // State to manage the layouts for each slide (keyed by slide ID)
   const [slideLayouts, setSlideLayouts] = useState(
@@ -37,6 +44,17 @@ const EditorPage = () => {
   );
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+
+  useEffect(() => {
+    console.log("selectedItemsArray:", selectedItemsArray); // Debugging
+
+    if (selectedItemsArray.length > 0) {
+      // Filter slides where the filterKey matches one of the selectedItems
+      const filteredSlides = slides.filter(slide => selectedItemsArray.includes(slide.filterKey));
+      setCurrentSlides(filteredSlides);
+      console.log("Filtered slides:", filteredSlides); // Debugging
+    }
+  }, [selectedItems]);
 
   // Function to render widgets dynamically based on layout
   const renderWidget = (widget, renderLayout) => {
@@ -158,7 +176,7 @@ const EditorPage = () => {
           <h3 className="text-md font-semibold text-right sticky top-0 z-10 h-[5%] p-2" style={{ backgroundColor: "#f5f5f5" }}>Slide Selector</h3>
           <div className="space-y-4 w-full">
             <ul className="space-y-2">
-              {slides.map((slide) => (
+              {currentSlides.map((slide) => (
                 <div
                   key={slide.id}
                   onClick={() => {
