@@ -52,12 +52,12 @@ const PortfolioPage = () => {
 
   return (
     <div className="flex flex-col min-h-screen items-center justify-center bg-gray-100 space-y-6">
-      <Card className="w-[1000px] h-[400px]">
+      <Card className="w-[750px] h-[400px]">
         <CardHeader>
           <CardTitle className="text-3xl font-bold">Portfolio Editor</CardTitle> {/* Increased font size and weight */}
           <CardDescription className="text-lg font-semibold">Manage your portfolio components for customer {id}</CardDescription> {/* Increased font size and weight */}
         </CardHeader>
-        <CardContent>
+        <CardContent className="mt-2 ml-2">
           <ul className="grid grid-cols-2 gap-4"> {/* Use Tailwind CSS Grid */}
             {items.map((item) => (
               <li key={item.id} className="flex items-center space-x-2">

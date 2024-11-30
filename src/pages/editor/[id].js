@@ -36,6 +36,8 @@ const EditorPage = () => {
     }, {})
   );
 
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+
   // Function to render widgets dynamically based on layout
   const renderWidget = (widget, renderLayout) => {
     switch (widget.widgetType) {
@@ -56,9 +58,9 @@ const EditorPage = () => {
   };
 
   return (
-    <div className="h-screen flex flex-col">
+    <div className="h-screen w-full flex flex-col">
       {/* Toolbar */}
-      <div className="h-[10%] w-full bg-gray-200 flex items-center justify-between px-4">
+      <div className="h-[10%] w-full flex items-center justify-between px-4" style={{ backgroundColor: "white" }}>
         <h2 className="text-lg font-semibold">Toolbar</h2>
         <div className="flex space-x-4">
           <button className="p-2 bg-blue-500 text-white rounded">Tool 1</button>
@@ -68,10 +70,24 @@ const EditorPage = () => {
       </div>
 
       {/* Main Content */}
-      <div className="flex flex-grow h-[80%] bg-gray-100">
+      <div className="flex flex-grow h-[80%] w-[100%]" style={{ backgroundColor: "#f5f5f5" }}>
+      <button
+  className="absolute z-10 p-2 top-24 left-2 hover:shadow-md transition-all duration-200 rounded"
+  style={{ backgroundColor: isSidebarOpen ? "#f5f5f5" : "#f5f5f5" }}
+  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#f5f5f5")}
+  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = isSidebarOpen ? "#f5f5f5" : "transparent")}
+  onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+>
+  <img
+    src={isSidebarOpen ? "/sidebarClose.png" : "/sidebarOpen.png"}
+    alt={isSidebarOpen ? "Close Sidebar" : "Open Sidebar"}
+    className="w-6 h-6"
+  />
+</button>
         {/* Sidebar 1: This will show the widgets directly */}
-        <div className="w-[20%] bg-gray-100 p-4 overflow-y-auto flex flex-col items-center justify-start">
-          <h3 className="text-lg font-semibold">Slide Selector</h3>
+        <div className={`${isSidebarOpen ? "w-[250px] p-4" : "w-0 p-0"
+          } transition-all duration-300 overflow-hidden border-r-2 border-gray-300`} style={{ backgroundColor: "#f5f5f5" }}>
+          <h3 className="text-lg font-semibold text-right mt-2">Slide Selector</h3>
           <div className="space-y-4 w-full">
             <ul className="space-y-2">
               {slides.map((slide) => (
@@ -81,10 +97,10 @@ const EditorPage = () => {
                     setCurrentSlide(slide);
                   }}
                   className={`
-                    mt-4 w-full p-2 bg-white
+                    mt-4 p-2 bg-white w-[200px] h-[150px]
                     cursor-pointer
                     ${currentSlide.id === slide.id ? 'border-4 border-blue-500' : 'hover:border-2 hover:border-light-blue-500'}
-                    transition-all duration-300 ease-in-out
+                    shadow-md hover:shadow-lg transition-all duration-300 ease-in-out
                   `}
                 >
                   <h5 className="font-bold">{slide.title}</h5>
@@ -121,48 +137,52 @@ const EditorPage = () => {
         </div>
 
         {/* Canvas: Content area for the selected layout */}
-        <div className="flex-grow bg-white border p-4 flex flex-col items-center justify-center h-[90%]">
-          {/* Render the elements dynamically for the selected layout */}
-          {currentSlide.layouts
-            ? currentSlide.layouts
-              .filter((layoutObj) => layoutObj.layout === slideLayouts[currentSlide.id]) // Only show the selected layout for the current slide
-              .map((layoutObj) => (
-                <div key={layoutObj.layout} className="w-[97%] h-[90%]">
-                  <h1 className="font-bold text-3xl">{currentSlide.title}</h1>
-                  {layoutObj.elements.map((element) => {
-                    if (element.type === "widget") {
-                      return (
-                        <div key={element.id} className="mt-4 w-full">
-                          {renderWidget(element, slideLayouts[currentSlide.id])} {/* Dynamically render widget */}
-                        </div>
-                      );
-                    } else {
-                      return <p key={element.id}>{element.title}</p>; // For non-widget elements (e.g., text)
-                    }
-                  })}
-                  <h6>{currentSlide.id}</h6>
-                </div>
-              ))
-            : null}
+        <div className={`${isSidebarOpen ? "w-[60%]" : "w-[80%]"
+          }
+          flex-grow  border p-4 flex mt-auto mb-auto items-center justify-center h-[80%]`} style={{ backgroundColor: "#f5f5f5" }}>
+          <div className="flex-grow w-[95%] bg-white border p-4 flex flex-col items-center justify-center h-[90%] shadow-md hover:shadow-lg transition-all duration-300 ease-in-out">
+            {/* Render the elements dynamically for the selected layout */}
+            {currentSlide.layouts
+              ? currentSlide.layouts
+                .filter((layoutObj) => layoutObj.layout === slideLayouts[currentSlide.id]) // Only show the selected layout for the current slide
+                .map((layoutObj) => (
+                  <div key={layoutObj.layout} className="w-[80%] h-[80%]">
+                    <h1 className="font-bold text-3xl">{currentSlide.title}</h1>
+                    {layoutObj.elements.map((element) => {
+                      if (element.type === "widget") {
+                        return (
+                          <div key={element.id} className="mt-4 w-full">
+                            {renderWidget(element, slideLayouts[currentSlide.id])} {/* Dynamically render widget */}
+                          </div>
+                        );
+                      } else {
+                        return <p key={element.id}>{element.title}</p>; // For non-widget elements (e.g., text)
+                      }
+                    })}
+                    <h6>{currentSlide.id}</h6>
+                  </div>
+                ))
+              : null}
+          </div>
         </div>
 
         {/* Layout Selector: Shows all layouts of the selected slide */}
-        <div className="w-[20%] bg-gray-100 p-4 overflow-y-auto">
-          <h3 className="text-lg text-center font-semibold">Layout Selector</h3>
+        <div className="w-[350px] border-l-2 border-gray-300 p-4 overflow-y-auto" style={{ backgroundColor: "#f5f5f5" }}>
+          <h3 className="text-lg font-semibold">Layout Selector</h3>
           <div className="space-y-4 w-full">
             {/* Loop through all layouts for the selected slide */}
             {currentSlide.layouts
               ? currentSlide.layouts.map((layoutObj) => {
                 return (
                   <div
-                    key={layoutObj.layout}
-                    className={`
-                      mt-4 w-full p-2 bg-white cursor-pointer
-                      ${slideLayouts[currentSlide.id] === layoutObj.layout ? 'border-4 border-blue-500' : 'hover:border-2 hover:border-light-blue-500'}
-                      transition-all duration-300 ease-in-out
-                    `}
-                    onClick={() => handleLayoutChange(currentSlide.id, layoutObj.layout)}
-                  >
+  key={layoutObj.layout}
+  className={`
+    mt-4 w-[300px] h-[250px] p-2 bg-white cursor-pointer
+    ${slideLayouts[currentSlide.id] === layoutObj.layout ? 'border-4 border-blue-500' : 'hover:border-2 hover:border-light-blue-500'}
+     shadow-md hover:shadow-lg transition-all duration-300 ease-in-out
+  `}
+  onClick={() => handleLayoutChange(currentSlide.id, layoutObj.layout)}
+>
                     <h5 className="font-bold mb-2">{layoutObj.layout.charAt(0).toUpperCase() + layoutObj.layout.slice(1)} Layout</h5>
                     {layoutObj.elements.map((element) => {
                       if (element.type === "widget") {
