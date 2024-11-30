@@ -172,7 +172,7 @@ const EditorPage = () => {
       {/* Main Content */}
       <div className="flex flex-grow h-[80%] w-[100%]" style={{ backgroundColor: "#f5f5f5" }}>
         <button
-          className="absolute p-2 top-24 left-2 hover:shadow-md transition-all duration-200 rounded z-20"
+          className="absolute p-2 top-22 left-2 hover:shadow-md transition-all duration-200 rounded z-20"
           style={{ backgroundColor: isSidebarOpen ? "#f5f5f5" : "#f5f5f5" }}
           onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#f5f5f5")}
           onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = isSidebarOpen ? "#f5f5f5" : "transparent")}
@@ -185,7 +185,7 @@ const EditorPage = () => {
           />
         </button>
         <button
-          className="absolute p-2 top-24 right-2 hover:shadow-md transition-all duration-200 rounded z-20"
+          className="absolute p-2 top-22 right-2 hover:shadow-md transition-all duration-200 rounded z-20"
           style={{ backgroundColor: isLayoutbarOpen ? "#f5f5f5" : "#f5f5f5" }}
           onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#f5f5f5")}
           onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = isLayoutbarOpen ? "#f5f5f5" : "transparent")}
@@ -199,7 +199,7 @@ const EditorPage = () => {
         </button>
         {/* Sidebar 1: This will show the widgets directly */}
         <div className={`${isSidebarOpen ? "w-[250px] p-4" : "w-0 p-0"
-          } transition-all duration-300 overflow-hidden border-r-2 border-gray-300`} style={{ backgroundColor: "#f5f5f5" }}>
+          } transition-all duration-300 overflow-hidden border-r-2 pt-0 border-gray-300 overflow-y-auto`} style={{ backgroundColor: "#f5f5f5" }}>
           <h3 className="text-md font-semibold text-right sticky top-0 z-10 h-[5%] p-2" style={{ backgroundColor: "#f5f5f5" }}>Slide Selector</h3>
           <div className="space-y-4 w-full">
             <ul className="space-y-2">
@@ -277,8 +277,8 @@ const EditorPage = () => {
         </div>
 
         {/* Layout Selector: Shows all layouts of the selected slide */}
-        <div className={`${isLayoutbarOpen ? "w-[350px] p-4" : "w-0 p-0"
-          } transition-all duration-300 overflow-hidden border-l-2 border-gray-300`} style={{ backgroundColor: "#f5f5f5" }}>
+        <div className={`${isLayoutbarOpen ? "w-[350px] p-4 pt-0" : "w-0 p-0"
+          } transition-all duration-300 overflow-y-auto border-l-2 border-gray-300`} style={{ backgroundColor: "#f5f5f5" }}>
           <h3 className="text-md font-semibold sticky top-0 h-[5%] z-10 p-2" style={{ backgroundColor: "#f5f5f5" }}>Layout Selector</h3>
           <div className="space-y-4 w-full">
             {/* Loop through all layouts for the selected slide */}
