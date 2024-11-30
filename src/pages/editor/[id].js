@@ -273,7 +273,7 @@ const EditorPage = () => {
                   <div
                     key={layoutObj.layout}
                     className={`
-                      mt-4 w-[300px] h-[250px] bg-white cursor-pointer
+                      mt-4 w-[300px] p-2 h-[250px] bg-white cursor-pointer rounded-lg
                       ${slideLayouts[currentSlide.id] === layoutObj.layout ? 'border-4 border-blue-500' : 'hover:border-2 hover:border-light-blue-500'}
                       shadow-md hover:shadow-lg transition-all duration-300 ease-in-out rounded-lg¯
                     `}
