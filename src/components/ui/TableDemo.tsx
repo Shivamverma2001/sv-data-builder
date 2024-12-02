@@ -38,8 +38,6 @@ const invoices = [
 ];
 
 const TableDemo = ({ containerSize }: { containerSize: { width: number; height: number } }) => {
-  console.log("containerSize", containerSize);
-
   // Dynamic styles based on container width
   let fontSize = "1px";
   let lineHeight = "leading-normal";
@@ -79,9 +77,6 @@ const TableDemo = ({ containerSize }: { containerSize: { width: number; height: 
         className={`table-auto ${lineHeight}`}
         style={{ fontSize }} // Use fontSize instead of font
       >
-        <TableCaption className={`${captionMargin} text-gray-700`} style={{ fontSize }}>
-          A list of your recent invoices.
-        </TableCaption>
         <TableHeader>
           <TableRow>
             <TableHead

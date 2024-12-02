@@ -1,83 +1,110 @@
-"use client"
-
-import * as React from "react"
-import { TrendingUp } from "lucide-react"
-import { Label, Pie, PieChart } from "recharts"
-
+import * as React from "react";
+import { Label, Pie, PieChart } from "recharts";
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
+} from "@/components/ui/card";
 import {
   ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-} from "@/components/ui/chart"
+} from "@/components/ui/chart";
+
+// Example chart data
 const chartData = [
-  { browser: "chrome", visitors: 275, fill: "var(--color-chrome)" },
-  { browser: "safari", visitors: 200, fill: "var(--color-safari)" },
-  { browser: "firefox", visitors: 287, fill: "var(--color-firefox)" },
-  { browser: "edge", visitors: 173, fill: "var(--color-edge)" },
-  { browser: "other", visitors: 190, fill: "var(--color-other)" },
-]
+  { browser: "debt", visitors: 275, fill: "var(--color-debt)" },
+  { browser: "equity", visitors: 200, fill: "var(--color-equity)" },
+];
 
 const chartConfig = {
   visitors: {
     label: "Visitors",
   },
-  chrome: {
-    label: "Chrome",
+  debt: {
+    label: "debt",
     color: "hsl(var(--chart-1))",
   },
-  safari: {
-    label: "Safari",
+  equity: {
+    label: "equity",
     color: "hsl(var(--chart-2))",
   },
-  firefox: {
-    label: "Firefox",
-    color: "hsl(var(--chart-3))",
-  },
-  edge: {
-    label: "Edge",
-    color: "hsl(var(--chart-4))",
-  },
-  other: {
-    label: "Other",
-    color: "hsl(var(--chart-5))",
-  },
-} satisfies ChartConfig
+} satisfies ChartConfig;
 
-const PieChartDemo =()=> {
+const PieChartDemo = ({ containerSize }: { containerSize: { width: number; height: number } }) => {
   const totalVisitors = React.useMemo(() => {
-    return chartData.reduce((acc, curr) => acc + curr.visitors, 0)
-  }, [])
+    return chartData.reduce((acc, curr) => acc + curr.visitors, 0);
+  }, []);
+
+  // Dynamic styles based on container width
+  let padding = "p-4";
+  let margin = "m-4";
+  let fontSize = "16px";
+  let innerRadius = 60;
+  let outerRadius = 100;
+  let gap = "gap-4";
+  let headingSize = "24px"; // Default size for heading
+  let spaceY = "space-y-1.5";
+  let tSpanDis = 5;
+
+  // Apply style adjustments based on container size
+  if (containerSize.width < 250) {
+    padding = "p-1";
+    margin = "m-0";
+    fontSize = "4px";
+    innerRadius = 8;
+    outerRadius = 12;
+    gap = "gap-0";
+    headingSize = "6px"; // Adjusted to pixel value
+    spaceY = "space-y-0";
+    tSpanDis = 5;
+  } else if (containerSize.width >= 250 && containerSize.width < 300) {
+    padding = "p-2";
+    margin = "m-0";
+    fontSize = "8px";
+    innerRadius = 20;
+    outerRadius = 25;
+    gap = "gap-1";
+    headingSize = "14px"; // Adjusted to pixel value
+    spaceY = "space-y-0.5";
+    tSpanDis = 10;
+  } else if (containerSize.width >= 300) {
+    padding = "p-4";
+    margin = "m-4";
+    fontSize = "16px";
+    innerRadius = 60;
+    outerRadius = 80;
+    gap = "gap-4";
+    headingSize = "24px"; // Adjusted to pixel value
+    spaceY = "space-y-1.5";
+    tSpanDis = 24;
+  }
+
+  // Ensure the PieChart container has defined height
+  const chartContainerHeight = containerSize.height ? `${containerSize.height / 3.5}px` : "250px";
+  const chartContainerWidth = containerSize.width ? `${containerSize.width / 5}px` : "250px";
 
   return (
-    <Card className="flex flex-col">
-      <CardHeader className="items-center pb-0">
-        <CardTitle>Pie Chart - Donut with Text</CardTitle>
-        <CardDescription>January - June 2024</CardDescription>
+    <Card className="flex flex-col border-0 shadow-none">
+      <CardHeader className={`items-center pb-0 ${spaceY} ${gap} ${padding}`}>
+        {/* Apply headingSize directly as inline style */}
+        <CardTitle style={{ fontSize: headingSize }}>Assets</CardTitle>
       </CardHeader>
-      <CardContent className="flex-1 pb-0">
+      <CardContent className="flex-1 pb-0 p-1">
         <ChartContainer
           config={chartConfig}
-          className="mx-auto aspect-square max-h-[250px]"
+          style={{ height: chartContainerHeight, width: chartContainerWidth }}
         >
           <PieChart>
-            <ChartTooltip
-              cursor={false}
-              content={<ChartTooltipContent hideLabel />}
-            />
+            <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
             <Pie
               data={chartData}
               dataKey="visitors"
               nameKey="browser"
-              innerRadius={60}
+              innerRadius={innerRadius}
+              outerRadius={outerRadius}
               strokeWidth={5}
             >
               <Label
@@ -93,19 +120,21 @@ const PieChartDemo =()=> {
                         <tspan
                           x={viewBox.cx}
                           y={viewBox.cy}
-                          className="fill-foreground text-3xl font-bold"
+                          className="fill-foreground font-bold"
+                          style={{ fontSize }}
                         >
                           {totalVisitors.toLocaleString()}
                         </tspan>
                         <tspan
                           x={viewBox.cx}
-                          y={(viewBox.cy || 0) + 24}
+                          y={(viewBox.cy || 0) + tSpanDis}
                           className="fill-muted-foreground"
+                          style={{ fontSize }}
                         >
                           Visitors
                         </tspan>
                       </text>
-                    )
+                    );
                   }
                 }}
               />
@@ -113,15 +142,8 @@ const PieChartDemo =()=> {
           </PieChart>
         </ChartContainer>
       </CardContent>
-      <CardFooter className="flex-col gap-2 text-sm">
-        <div className="flex items-center gap-2 font-medium leading-none">
-          Trending up by 5.2% this month <TrendingUp className="h-4 w-4" />
-        </div>
-        <div className="leading-none text-muted-foreground">
-          Showing total visitors for the last 6 months
-        </div>
-      </CardFooter>
     </Card>
-  )
-}
+  );
+};
+
 export default PieChartDemo;

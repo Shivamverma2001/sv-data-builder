@@ -80,9 +80,7 @@ export const LayoutVertical = ({ pieData1, pieData2, pieData3, areaData, chartSi
     // Calculate dynamic radius values based on the container size
     const pieRadius = isSmallWidth ? 15 : 60; // Smaller radius for small widths
     const outerRadius = isSmallWidth ? 25 : 80; // Outer radius for small widths
-    const widthOfPie = isSmallWidth ? 100 : 210;
-    console.log("84",chartSize, pieRadius, outerRadius,widthOfPie );
-    
+    const widthOfPie = isSmallWidth ? 100 : 210;    
   
     return (
       <div className="flex w-full h-full space-y-4">
