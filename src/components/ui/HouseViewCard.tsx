@@ -15,8 +15,8 @@ import {
 
 // Example chart data
 const chartData = [
-  { browser: "debt", visitors: 275, fill: "var(--color-debt)" },
-  { browser: "equity", visitors: 200, fill: "var(--color-equity)" },
+  { browser: "debt", visitors: 275, fill: "#458cbf" },
+  { browser: "equity", visitors: 200, fill: "#3d68cc" },
 ];
 
 const chartConfig = {
@@ -25,11 +25,11 @@ const chartConfig = {
   },
   debt: {
     label: "debt",
-    color: "hsl(var(--chart-1))",
+    color: "#458cbf",
   },
   equity: {
     label: "equity",
-    color: "hsl(var(--chart-2))",
+    color: "#3d68cc",
   },
 } satisfies ChartConfig;
 
@@ -117,7 +117,7 @@ const HouseViewCard = ({ containerSize }: { containerSize: { width: number; heig
       </CardContent>
       <CardHeader className={`items-center p-0`}>
         {/* Apply headingSize directly as inline style */}
-        <CardTitle style={{ fontSize: headingSize }}>4.4</CardTitle>
+        <CardTitle style={{ fontSize: headingSize, color: "#458cbf" }}>4.4</CardTitle>
         <CardTitle style={{ fontSize: subHeadingSize }}>Assets</CardTitle>
       </CardHeader>
     </Card>

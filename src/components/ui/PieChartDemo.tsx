@@ -13,23 +13,24 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 
-// Example chart data
+// Updated chart data with blue-themed colors
 const chartData = [
-  { browser: "debt", visitors: 275, fill: "var(--color-debt)" },
-  { browser: "equity", visitors: 200, fill: "var(--color-equity)" },
+  { browser: "Debt", visitors: 275, fill: "#458cbf" }, // Light Blue
+  { browser: "Equity", visitors: 200, fill: "#3d68cc" }, // Dark Blue
 ];
 
+// Updated chart configuration for blue theme
 const chartConfig = {
   visitors: {
     label: "Visitors",
   },
   debt: {
-    label: "debt",
-    color: "hsl(var(--chart-1))",
+    label: "Debt",
+    color: "#458cbf",
   },
   equity: {
-    label: "equity",
-    color: "hsl(var(--chart-2))",
+    label: "Equity",
+    color: "#3d68cc",
   },
 } satisfies ChartConfig;
 

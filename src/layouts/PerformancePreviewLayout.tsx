@@ -56,7 +56,7 @@ export const PerformancePreviewHorizontalLayout = ({
 
     return (
         <div className={`flex flex-col ${lineHeight} ${padding} w-full h-full`}>
-            <div className={`mb-6 ${gap} w-full h-[50%] flex`}>
+            <div className={`hii ${gap} w-full h-[50%] flex`}>
                 {/* Table Section */}
                 <div className={`${tableWidth} mb-4 w-[60%]`}>
                     <h1
@@ -73,7 +73,7 @@ export const PerformancePreviewHorizontalLayout = ({
                     <h1 className={`font-bold mb-2`} style={{ fontSize: headingSize }}>Performance Metrics</h1>
                     <div className="flex">
                         {/* Main Pie Chart */}
-                        <div className="border rounded-lg hover:shadow-lg border-gray-600">
+                        <div className="border rounded-lg hover:shadow-lg border-gray-600 mr-2">
                             <HouseViewCard containerSize={containerSize} />
                         </div>
                         <div className="flex border hover:shadow-lg rounded-lg border-gray-600">
@@ -94,7 +94,7 @@ export const PerformancePreviewHorizontalLayout = ({
                     </p>
                 </div>
             </div>
-            <div className={`mt-6 ${gap} w-[100%] h-[50%] flex`}>
+            <div className={`${gap} w-[100%] h-[50%] flex`}>
                 <div className="flex mb-4 w-[75%] h-full">
                     {/* Additional Pie Charts */}
                     <div>
