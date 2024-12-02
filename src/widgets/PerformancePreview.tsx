@@ -1,0 +1,54 @@
+import React, { useEffect, useRef, useState } from "react";
+import {PerformancePreviewHorizontalLayout} from '../layouts/PerformancePreviewLayout';
+interface PerformancePreviewProps {
+  layout: "horizontal" | "vertical" | "reverseHorizontal";
+}
+
+const PerformancePreview: React.FC<PerformancePreviewProps> = ({
+  layout,
+}) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [containerSize, setContainerSize] = useState<{ width: number; height: number }>({
+    width: 0,
+    height: 0,
+  });
+
+
+  // Update container size dynamically
+  const updateContainerSize = () => {
+    if (containerRef.current) {
+      const { width, height } = containerRef.current.getBoundingClientRect();
+      setContainerSize({ width, height });
+    }
+  };
+
+  useEffect(() => {
+    updateContainerSize();
+    window.addEventListener("resize", updateContainerSize);
+
+    return () => {
+      window.removeEventListener("resize", updateContainerSize);
+    };
+  }, []);
+
+  const renderLayout = () => {
+    const layouts = {
+      horizontal: (
+        <PerformancePreviewHorizontalLayout containerSize={containerSize} />
+      ),
+    };
+
+    return layouts[layout] || null;
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      className="h-full w-full"
+    >
+      {renderLayout()}
+    </div>
+  );
+};
+
+export default PerformancePreview;

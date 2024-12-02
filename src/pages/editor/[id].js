@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import PortfolioAllocation from "../../widgets/PortfolioAllocation"; // Import PortfolioAllocation widget
 import CoverSlide from '../../widgets/CoverSlide';
+import PerformancePreview from "../../widgets/PerformancePreview";
 
 const EditorPage = () => {
   const router = useRouter();
@@ -37,8 +38,7 @@ const EditorPage = () => {
       content: "This is the content of the slide.",
       filterKey: "performanceReview",
       layouts: [
-        { layout: "horizontal", elements: [{ id: "portfolio-allocation", type: "widget", widgetType: "portfolioAllocation" }] },
-        { layout: "vertical", elements: [{ id: "portfolio-allocation-2", type: "widget", widgetType: "portfolioAllocation" }] },
+        { layout: "horizontal", elements: [{ id: "portfolio-allocation", type: "widget", widgetType: "performancePreview" }] },
       ],
     },
   ];
@@ -75,6 +75,8 @@ const EditorPage = () => {
         return <PortfolioAllocation layout={renderLayout} />;
       case "coverSlide":
         return <CoverSlide backgroundImage={renderLayout.backgroundImage} layout={renderLayout} />;
+      case "performancePreview":
+        return <PerformancePreview layout={renderLayout} />;
       // Add more widget types as needed
       default:
         return null;
