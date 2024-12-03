@@ -8,6 +8,7 @@ const EditorPage = () => {
   const router = useRouter();
   const { selectedItems } = router.query;
   const selectedItemsArray = Array.isArray(selectedItems) ? selectedItems : selectedItems?.split(",") || [];
+  const [globalFont, setGlobalFont] = useState("Raleway");
   // List of slides with different elements including widgets
   const slides = [
     {
@@ -57,6 +58,10 @@ const EditorPage = () => {
     }, {})
   );
 
+  const handleFontChange = (font) => {
+    setGlobalFont((prevFont) => (prevFont === "Raleway" ? "Arial" : "Raleway"));
+  };
+
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isLayoutbarOpen, setIsLayoutbarOpen] = useState(true);
 
@@ -94,7 +99,7 @@ const EditorPage = () => {
   };
 
   return (
-    <div className="h-screen w-full flex flex-col">
+    <div className="h-screen w-full flex flex-col" style={{ fontFamily: globalFont }}>
       {/* Toolbar */}
       <div className="h-[10%] w-full flex items-center border-b-2 border-gray-300 justify-between px-4" style={{ backgroundColor: "#f5f5f5" }}>
         {/* First Div for Logo */}
@@ -108,7 +113,7 @@ const EditorPage = () => {
 
         {/* Second Div for Buttons */}
         <div className="flex items-center justify-center space-x-4 w-[50%]">
-          <button className="flex flex-col items-center p-2 justify-center hover:bg-gray-200 hover:scale-105 transition-all duration-300 ease-in-out">
+          <button className="flex flex-col items-center p-2 justify-center hover:bg-gray-200 hover:scale-105 transition-all duration-300 ease-in-out" onClick={() => handleFontChange("Times New Roman")}>
             <img
               src="/template.png"
               alt="Tool Icon"
