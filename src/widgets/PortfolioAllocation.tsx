@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { PortfolioAllocationHorizontalLayout } from "@/layouts/PortfolioAllocationLayouts";
+import { PortfolioAllocationHorizontalLayout, PortfolioAllocationVerticalLayout } from "@/layouts/PortfolioAllocationLayouts";
 interface PortfolioAllocationProps {
   layout: "horizontal" | "vertical" | "reverseHorizontal";
 }
@@ -36,15 +36,9 @@ const PortfolioAllocation: React.FC<PortfolioAllocationProps> = ({
       horizontal: (
         <PortfolioAllocationHorizontalLayout containerSize={containerSize} />
       ),
-      // vertical: (
-      //   <PerformancePreviewVerticalLayout containerSize={containerSize} />
-      // ),
-      // horizontalReverse: (
-      //   <PerformancePreviewHorizontalReverseLayout containerSize={containerSize} />
-      // ),
-      // verticalReverse: (
-      //   <PerformancePreviewVerticalReverseLayout containerSize={containerSize} />
-      // ),
+      vertical: (
+        <PortfolioAllocationVerticalLayout containerSize={containerSize} />
+      ),
     };
 
     return layouts[layout] || null;

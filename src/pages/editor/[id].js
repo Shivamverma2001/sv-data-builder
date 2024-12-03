@@ -28,8 +28,7 @@ const EditorPage = () => {
       filterKey: "portfolioAllocation",
       layouts: [
         { layout: "horizontal", elements: [{ id: "portfolio-allocation", type: "widget", widgetType: "portfolioAllocation" }] },
-        // { layout: "vertical", elements: [{ id: "portfolio-allocation-2", type: "widget", widgetType: "portfolioAllocation" }] },
-        // { layout: "reverseHorizontal", elements: [{ id: "portfolio-allocation-3", type: "widget", widgetType: "portfolioAllocation" }] },
+        { layout: "vertical", elements: [{ id: "portfolio-allocation-2", type: "widget", widgetType: "portfolioAllocation" }] },
       ],
     },
     {

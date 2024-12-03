@@ -164,7 +164,7 @@ const DataTableDemo: React.FC<DataTableProps> = ({ containerSize }) => {
     marginBottom = "mb-0";
     rowHeight = "h-2";
   } else if (containerSize.width >= 250 && containerSize.width < 300) {
-    padding = "p-3";
+    padding = "p-0";
     fontSize = "4px";
     gap = "gap-3";
     margin = "m-2";
@@ -175,7 +175,7 @@ const DataTableDemo: React.FC<DataTableProps> = ({ containerSize }) => {
     textPadding = "p-1";
     rowHeight = "h-3";
   } else if (containerSize.width >= 300) {
-    padding = "p-6";
+    padding = "p-1";
     fontSize = "14px";
     gap = "gap-4";
     margin = "m-4";
