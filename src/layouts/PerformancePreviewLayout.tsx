@@ -160,7 +160,7 @@ export const PerformancePreviewVerticalLayout = ({
         tableWidth = "w-[50%]"; // Table still takes half the width
         textpadding = "p-1";
     } else if (width >= 300) {
-        padding = "p-6";
+        padding = " pl-3 p-2";
         fontSize = "14px";
         gap = "gap-4";
         margin = "m-4 ml-7";
@@ -196,7 +196,7 @@ export const PerformancePreviewVerticalLayout = ({
                     <Analytics containerSize={containerSize} />
                 </div>
             </div>
-            <div className={`hii ${gap} w-full h-[50%] flex`}>
+            <div className={`${gap} w-full h-[50%] flex`}>
                 {/* Table Section */}
                 <div className={`${tableWidth} mb-4 w-[60%]`}>
                     <h1
@@ -446,7 +446,7 @@ export const PerformancePreviewVerticalReverseLayout = ({
                 </div>
             </div>
             <div className={`${gap} w-[100%] h-[50%] flex ${padding}`}>
-            <div className="w-[20%]">
+                <div className="w-[40%]">
                     <h1
                         className={`font-bold mt-2 text-center`}
                         style={{ fontSize: headingSize }}  // Apply headingSize to fontSize
@@ -455,7 +455,7 @@ export const PerformancePreviewVerticalReverseLayout = ({
                     </h1>
                     <Analytics containerSize={containerSize} />
                 </div>
-                <div className="flex mb-4 w-[75%] h-full">
+                <div className="flex mb-4 w-[70%] h-full">
                     {/* Additional Pie Charts */}
                     <div>
                         <PieDemo containerSize={containerSize} />
