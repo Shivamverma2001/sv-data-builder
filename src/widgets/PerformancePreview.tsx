@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
-import {PerformancePreviewHorizontalLayout, PerformancePreviewVerticalLayout, PerformancePreviewHorizontalReverseLayout, PerformancePreviewVerticalReverseLayout} from '../layouts/PerformancePreviewLayout';
+import { PerformancePreviewHorizontalLayout, PerformancePreviewVerticalLayout, PerformancePreviewHorizontalReverseLayout, PerformancePreviewVerticalReverseLayout } from '../layouts/PerformancePreviewLayout';
 interface PerformancePreviewProps {
-  layout: "horizontal" | "vertical" | "reverseHorizontal";
+  layout: "horizontal" | "vertical" | "reverseHorizontal" | "verticalReverse";
 }
 
 const PerformancePreview: React.FC<PerformancePreviewProps> = ({
@@ -53,7 +53,7 @@ const PerformancePreview: React.FC<PerformancePreviewProps> = ({
   return (
     <div
       ref={containerRef}
-      className="h-full w-full"
+      className="h-full w-full relative"
     >
       {renderLayout()}
     </div>

@@ -1,222 +1,59 @@
-import React from "react";
-import { ResponsiveContainer, PieChart, Pie, Tooltip, AreaChart, Area, XAxis, YAxis, CartesianGrid, Legend } from "recharts";
+import React from 'react';
+// import CardDemo from './CardDemo'; // Replace with your actual card component
+import DataTableDemo from '../components/ui/DataTableDemo'; // Replace with your table component
 
-// First layout: Horizontal arrangement
-export const LayoutHorizontal = ({ pieData1, pieData2, pieData3, areaData, chartSize, customFontSize }) => (
-  <div className="flex flex-col w-full h-full space-y-4">
-    {/* Row for Pie Charts */}
-    <div className="flex justify-between w-full">
-      {/* Pie Chart 1 */}
-      <ResponsiveContainer width={chartSize.width} height={(chartSize.height * 3) / 4}>
-        <PieChart>
-          <Pie
-            data={pieData1}
-            cx="50%"
-            cy="50%"
-            innerRadius={60}
-            outerRadius={80}
-            fill="#8884d8"
-            dataKey="value"
-          />
-          <Tooltip contentStyle={{ fontSize: customFontSize }} />
-        </PieChart>
-      </ResponsiveContainer>
+export const PortfolioAllocationHorizontalLayout = ({
+    containerSize,
+}: {
+    containerSize: { width: number; height: number };
+}) => {
+    const width = containerSize.width;
 
-      {/* Pie Chart 2 */}
-      <ResponsiveContainer width={chartSize.width} height={(chartSize.height * 3) / 4}>
-        <PieChart>
-          <Pie
-            data={pieData2}
-            cx="50%"
-            cy="50%"
-            innerRadius={60}
-            outerRadius={80}
-            fill="#82ca9d"
-            dataKey="value"
-          />
-          <Tooltip contentStyle={{ fontSize: customFontSize }} />
-        </PieChart>
-      </ResponsiveContainer>
+    // Style adjustments based on container width
+    let padding = "p-4";
+    let fontSize = "text-base";
+    let gap = "gap-4";
+    let headingSize = "16px";
+    let cardMargin = "m-2";
 
-      {/* Pie Chart 3 */}
-      <ResponsiveContainer width={chartSize.width} height={(chartSize.height * 3) / 4}>
-        <PieChart>
-          <Pie
-            data={pieData3}
-            cx="50%"
-            cy="50%"
-            innerRadius={60}
-            outerRadius={80}
-            fill="#ffc658"
-            dataKey="value"
-          />
-          <Tooltip contentStyle={{ fontSize: customFontSize }} />
-        </PieChart>
-      </ResponsiveContainer>
-    </div>
+    if (width < 300) {
+        padding = "p-2";
+        fontSize = "text-sm";
+        gap = "gap-2";
+        headingSize = "12px";
+        cardMargin = "m-1";
+    } else if (width >= 300 && width < 600) {
+        padding = "p-3";
+        fontSize = "text-base";
+        gap = "gap-3";
+        headingSize = "14px";
+        cardMargin = "m-2";
+    }
 
-    {/* Area Chart */}
-    <div className="w-full">
-      <ResponsiveContainer width="100%" height={chartSize.height}>
-        <AreaChart data={areaData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="name" tick={{ fontSize: customFontSize }} />
-          <YAxis tick={{ fontSize: customFontSize }} />
-          <Tooltip contentStyle={{ fontSize: customFontSize }} />
-          <Area type="monotone" dataKey="uv" stroke="#8884d8" fill="#8884d8" />
-          <Legend wrapperStyle={{ fontSize: customFontSize }} />
-        </AreaChart>
-      </ResponsiveContainer>
-    </div>
-  </div>
-);
-
-// Second layout: Vertical arrangement
-export const LayoutVertical = ({ pieData1, pieData2, pieData3, areaData, chartSize, customFontSize }) => {
-    // Set smaller sizes for the Pie chart when the container width is smaller than 400
-    console.log(chartSize)
-    const isSmallWidth = chartSize.width < 210;
-  
-    // Calculate dynamic radius values based on the container size
-    const pieRadius = isSmallWidth ? 15 : 60; // Smaller radius for small widths
-    const outerRadius = isSmallWidth ? 25 : 80; // Outer radius for small widths
-    const widthOfPie = isSmallWidth ? 100 : 210;    
-  
     return (
-      <div className="flex w-full h-full space-y-4">
-        {/* Column for Pie Charts */}
-        <div className="flex flex-col w-[30%] space-y-4">
-          {/* Pie Chart 1 */}
-          <ResponsiveContainer width={widthOfPie * 0.8} height={chartSize.height * 0.5}>
-            <PieChart>
-              <Pie
-                data={pieData1}
-                cx="50%"
-                cy="50%"
-                innerRadius={pieRadius}
-                outerRadius={outerRadius}
-                fill="#8884d8"
-                dataKey="value"
-              />
-              <Tooltip contentStyle={{ fontSize: customFontSize }} />
-            </PieChart>
-          </ResponsiveContainer>
-  
-          {/* Pie Chart 2 */}
-          <ResponsiveContainer width={widthOfPie * 0.8} height={chartSize.height *0.5}>
-            <PieChart>
-              <Pie
-                data={pieData2}
-                cx="50%"
-                cy="50%"
-                innerRadius={pieRadius}
-                outerRadius={outerRadius}
-                fill="#82ca9d"
-                dataKey="value"
-              />
-              <Tooltip contentStyle={{ fontSize: customFontSize }} />
-            </PieChart>
-          </ResponsiveContainer>
-  
-          {/* Pie Chart 3 */}
-          <ResponsiveContainer width={widthOfPie * 0.8} height={chartSize.height*0.5}>
-            <PieChart>
-              <Pie
-                data={pieData3}
-                cx="50%"
-                cy="50%"
-                innerRadius={pieRadius}
-                outerRadius={outerRadius}
-                fill="#ffc658"
-                dataKey="value"
-              />
-              <Tooltip contentStyle={{ fontSize: customFontSize }} />
-            </PieChart>
-          </ResponsiveContainer>
-        </div>
-  
-        {/* Area Chart */}
-        <div className="w-full">
-          <ResponsiveContainer width="100%" height={chartSize.height * 1.5}>
-            <AreaChart data={areaData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="name" tick={{ fontSize: customFontSize }} />
-              <YAxis tick={{ fontSize: customFontSize }} />
-              <Tooltip contentStyle={{ fontSize: customFontSize }} />
-              <Area type="monotone" dataKey="uv" stroke="#8884d8" fill="#8884d8" />
-              <Legend wrapperStyle={{ fontSize: customFontSize }} />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
-      </div>
-    );
-  };
+        <div className={`flex flex-col ${padding} gap-1 w-full h-full`}>
+            {/* First Row: Cards */}
+            <div className={`flex ${gap} w-full h-[50%] mb-4`}>
+                {/* <div className={`border rounded-lg shadow-lg ${cardMargin}`}>
+                    <CardDemo containerSize={containerSize} />
+                </div>
+                <div className={`border rounded-lg shadow-lg ${cardMargin}`}>
+                    <CardDemo containerSize={containerSize} />
+                </div>
+                <div className={`border rounded-lg shadow-lg ${cardMargin}`}>
+                    <CardDemo containerSize={containerSize} />
+                </div>
+                <div className={`border rounded-lg shadow-lg ${cardMargin}`}>
+                    <CardDemo containerSize={containerSize} />
+                </div> */}
+            </div>
 
-  export const LayoutReverseHorizontal = ({ pieData1, pieData2, pieData3, areaData, chartSize, customFontSize }) => (
-    <div className="flex flex-col w-full h-full space-y-4">
-      {/* Area Chart */}
-      <div className="w-full">
-        <ResponsiveContainer width="100%" height={chartSize.height}>
-          <AreaChart data={areaData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="name" tick={{ fontSize: customFontSize }} />
-            <YAxis tick={{ fontSize: customFontSize }} />
-            <Tooltip contentStyle={{ fontSize: customFontSize }} />
-            <Area type="monotone" dataKey="uv" stroke="#8884d8" fill="#8884d8" />
-            <Legend wrapperStyle={{ fontSize: customFontSize }} />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
-      {/* Row for Pie Charts */}
-      <div className="flex justify-between w-full">
-        {/* Pie Chart 1 */}
-        <ResponsiveContainer width={chartSize.width} height={(chartSize.height * 3) / 4}>
-          <PieChart>
-            <Pie
-              data={pieData1}
-              cx="50%"
-              cy="50%"
-              innerRadius={60}
-              outerRadius={80}
-              fill="#8884d8"
-              dataKey="value"
-            />
-            <Tooltip contentStyle={{ fontSize: customFontSize }} />
-          </PieChart>
-        </ResponsiveContainer>
-  
-        {/* Pie Chart 2 */}
-        <ResponsiveContainer width={chartSize.width} height={(chartSize.height * 3) / 4}>
-          <PieChart>
-            <Pie
-              data={pieData2}
-              cx="50%"
-              cy="50%"
-              innerRadius={60}
-              outerRadius={80}
-              fill="#82ca9d"
-              dataKey="value"
-            />
-            <Tooltip contentStyle={{ fontSize: customFontSize }} />
-          </PieChart>
-        </ResponsiveContainer>
-  
-        {/* Pie Chart 3 */}
-        <ResponsiveContainer width={chartSize.width} height={(chartSize.height * 3) / 4}>
-          <PieChart>
-            <Pie
-              data={pieData3}
-              cx="50%"
-              cy="50%"
-              innerRadius={60}
-              outerRadius={80}
-              fill="#ffc658"
-              dataKey="value"
-            />
-            <Tooltip contentStyle={{ fontSize: customFontSize }} />
-          </PieChart>
-        </ResponsiveContainer>
-      </div>
-    </div>
-  );
-  
+            {/* Second Row: Table */}
+            <div className="w-full h-[50%]">
+                <div className="w-full">
+                    <DataTableDemo containerSize={containerSize} />
+                </div>
+            </div>
+        </div>
+    );
+};
