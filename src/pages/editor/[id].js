@@ -38,7 +38,10 @@ const EditorPage = () => {
       content: "This is the content of the slide.",
       filterKey: "performanceReview",
       layouts: [
-        { layout: "horizontal", elements: [{ id: "portfolio-allocation", type: "widget", widgetType: "performancePreview" }] },
+        { layout: "horizontal", elements: [{ id: "performance-review-1", type: "widget", widgetType: "performancePreview" }] },
+        { layout: "vertical", elements: [{ id: "performance-review-2", type: "widget", widgetType: "performancePreview" }] },
+        { layout: "horizontalReverse", elements: [{ id: "performance-review-3", type: "widget", widgetType: "performancePreview" }] },
+        { layout: "verticalReverse", elements: [{ id: "performance-review-4", type: "widget", widgetType: "performancePreview" }] },
       ],
     },
   ];

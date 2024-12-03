@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import {PerformancePreviewHorizontalLayout} from '../layouts/PerformancePreviewLayout';
+import {PerformancePreviewHorizontalLayout, PerformancePreviewVerticalLayout, PerformancePreviewHorizontalReverseLayout, PerformancePreviewVerticalReverseLayout} from '../layouts/PerformancePreviewLayout';
 interface PerformancePreviewProps {
   layout: "horizontal" | "vertical" | "reverseHorizontal";
 }
@@ -35,6 +35,15 @@ const PerformancePreview: React.FC<PerformancePreviewProps> = ({
     const layouts = {
       horizontal: (
         <PerformancePreviewHorizontalLayout containerSize={containerSize} />
+      ),
+      vertical: (
+        <PerformancePreviewVerticalLayout containerSize={containerSize} />
+      ),
+      horizontalReverse: (
+        <PerformancePreviewHorizontalReverseLayout containerSize={containerSize} />
+      ),
+      verticalReverse: (
+        <PerformancePreviewVerticalReverseLayout containerSize={containerSize} />
       ),
     };
 
