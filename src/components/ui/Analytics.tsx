@@ -61,14 +61,14 @@ const Analytics = ({ containerSize }: { containerSize: { width: number; height: 
   } else if (containerSize.width >= 300) {
     fontSize = "16px";
     lineHeight = "leading-relaxed";
-    cellPadding = "py-1 px-4";
+    cellPadding = "py-1 px-3";
     captionMargin = "mb-4 mt-4";
     tableShadow = "shadow-lg"; // Prominent shadow
     headerHeight = "h-[10px]"; // Larger header for larger screens
   }
 
   return (
-    <div className={`rounded-md p-2 w-full h-full`}>
+    <div className={`rounded-md p-2 w-[100%] h-[100%]`}>
       <Table
         className={`table-auto ${lineHeight}`}
         style={{ fontSize }} // Use fontSize instead of font
@@ -87,6 +87,12 @@ const Analytics = ({ containerSize }: { containerSize: { width: number; height: 
             >
             </TableHead>
             <TableHead
+              className={`w-[100px] ${cellPadding} ${headerHeight}`}
+              style={{ fontSize }}
+            >
+              Bond
+            </TableHead>
+            <TableHead
               className={`${cellPadding} ${headerHeight}`}
               style={{ fontSize }}
             >
@@ -101,6 +107,9 @@ const Analytics = ({ containerSize }: { containerSize: { width: number; height: 
               </TableCell>
               <TableCell className={cellPadding} style={{ fontSize }}>
                 {invoice.paymentStatus}
+              </TableCell>
+              <TableCell className={cellPadding} style={{ fontSize }}>
+                {invoice.invoice}
               </TableCell>
               <TableCell className={cellPadding} style={{ fontSize }}>
                 {invoice.paymentStatus1}

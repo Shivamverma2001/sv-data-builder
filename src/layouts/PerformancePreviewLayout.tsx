@@ -43,24 +43,24 @@ export const PerformancePreviewHorizontalLayout = ({
         tableWidth = "w-[50%]"; // Table still takes half the width
         textpadding = "p-1";
     } else if (width >= 300) {
-        padding = "p-6";
+        padding = "p-4";
         fontSize = "14px";
         gap = "gap-4";
-        margin = "m-4 ml-7";
+        margin = "m-2";
         marginBottom = "mb-6";
         headingSize = "24px";  // Set heading size for larger screens
         lineHeight = "leading-relaxed";
         textpadding = "p-2 mt-2";
-        tableWidth = "w-[50%]"; // Table width remains the same for larger sizes
+        tableWidth = "w-[60%]"; // Table width remains the same for larger sizes
     }
 
     return (
         <div className={`flex flex-col ${lineHeight} ${padding} w-full h-full`}>
-            <div className={`hii ${gap} w-full h-[50%] flex`}>
+            <div className={`hii ${gap} w-[100%] h-[50%] flex mb-6`}>
                 {/* Table Section */}
-                <div className={`${tableWidth} mb-4 w-[60%]`}>
+                <div className={`${tableWidth} mb-4`}>
                     <h1
-                        className={`font-bold mr-4 mb-2`}
+                        className={`font-bold pl-2 mr-4 mb-2`}
                         style={{ fontSize: headingSize }}  // Apply headingSize to fontSize
                     >
                         Investments
@@ -69,14 +69,14 @@ export const PerformancePreviewHorizontalLayout = ({
                         <TableDemo containerSize={containerSize} />
                     </div>
                 </div>
-                <div className={``}>
+                <div className={`w-[40%] ml-4`}>
                     <h1 className={`font-bold mb-2`} style={{ fontSize: headingSize }}>Performance Metrics</h1>
                     <div className="flex">
                         {/* Main Pie Chart */}
-                        <div className={`border rounded-lg hover:shadow-lg border-gray-600 ${margin} mt-0 mb-0`}>
+                        <div className={`border rounded-lg hover:shadow-lg border-gray-600 ${margin}`}>
                             <HouseViewCard containerSize={containerSize} />
                         </div>
-                        <div className={`flex border hover:shadow-lg rounded-lg ${margin} mt-0 mb-0 border-gray-600`}>
+                        <div className={`flex border hover:shadow-lg rounded-lg ${margin} border-gray-600`}>
                             <div>
                                 <HouseViewCard containerSize={containerSize} />
                             </div>
@@ -89,13 +89,13 @@ export const PerformancePreviewHorizontalLayout = ({
                         </div>
                         {/* Additional Pie Charts */}
                     </div>
-                    <p className={`text-gray-500 ${textpadding} rounded-lg`} style={{ fontSize: fontSize, backgroundColor: "#fffdd0" }}>
+                    <p className={`text-gray-500 m-2 ml-4 ${textpadding} rounded-lg w-[40%] text-balance`} style={{ fontSize: fontSize, backgroundColor: "#fffdd0" }}>
                         House view captures the aggregate analysis at portfolio level derived from the individual components of the portfolio.
                     </p>
                 </div>
             </div>
-            <div className={`${gap} w-[100%] h-[50%] flex ${padding}`}>
-                <div className="flex mb-4 w-[75%] h-full">
+            <div className={`${gap} w-[100%] h-[50%] flex p-2 ml-4`}>
+                <div className="flex mb-4 w-[70%] h-full">
                     {/* Additional Pie Charts */}
                     <div>
                         <PieDemo containerSize={containerSize} />
@@ -107,7 +107,7 @@ export const PerformancePreviewHorizontalLayout = ({
                         <PieDemo containerSize={containerSize} />
                     </div>
                 </div>
-                <div className="w-[20%]">
+                <div className="w-[30%]">
                     <h1
                         className={`font-bold mt-2 text-center`}
                         style={{ fontSize: headingSize }}  // Apply headingSize to fontSize

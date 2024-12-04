@@ -72,7 +72,7 @@ const TableDemo = ({ containerSize }: { containerSize: { width: number; height: 
   }
 
   return (
-    <div className={`rounded-md w-full h-full`}>
+    <div className={`rounded-md w-full h-full pl-2`}>
       <Table
         className={`table-auto ${lineHeight}`}
         style={{ fontSize }} // Use fontSize instead of font

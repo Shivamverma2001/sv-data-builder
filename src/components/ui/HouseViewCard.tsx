@@ -80,8 +80,8 @@ const HouseViewCard = ({ containerSize }: { containerSize: { width: number; heig
     chartContainerHeight = "15px";
     chartContainerWidth = "20px";
   } else if (containerSize.width >= 300) {
-    padding = "p-4";
-    margin = "m-4";
+    padding = "p-2";
+    margin = "m-2";
     fontSize = "16px";
     innerRadius = 20;
     outerRadius = 40;
@@ -90,12 +90,12 @@ const HouseViewCard = ({ containerSize }: { containerSize: { width: number; heig
     headingSize = "30px"; // Adjusted to pixel value
     spaceY = "space-y-1.5";
     tSpanDis = 24;
-    chartContainerHeight = "100px";
-    chartContainerWidth = "140px";
+    chartContainerHeight = "120px";
+    chartContainerWidth = "110px";
   }
 
   return (
-    <Card className="flex flex-col border-0 shadow-none">
+    <Card className="flex flex-col border-0 p-1 shadow-none">
       <CardContent className="flex-1 pb-0 p-1">
         <ChartContainer
           config={chartConfig}

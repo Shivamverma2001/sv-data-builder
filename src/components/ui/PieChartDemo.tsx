@@ -75,8 +75,8 @@ const PieChartDemo = ({ containerSize }: { containerSize: { width: number; heigh
     padding = "p-4";
     margin = "m-4";
     fontSize = "16px";
-    innerRadius = 60;
-    outerRadius = 80;
+    innerRadius = 50;
+    outerRadius = 70;
     gap = "gap-4";
     headingSize = "24px"; // Adjusted to pixel value
     spaceY = "space-y-1.5";
@@ -84,7 +84,7 @@ const PieChartDemo = ({ containerSize }: { containerSize: { width: number; heigh
   }
 
   // Ensure the PieChart container has defined height
-  const chartContainerHeight = containerSize.height ? `${containerSize.height / 3.5}px` : "250px";
+  const chartContainerHeight = containerSize.height ? `${containerSize.height / 4}px` : "250px";
   const chartContainerWidth = containerSize.width ? `${containerSize.width / 5}px` : "250px";
 
   return (
