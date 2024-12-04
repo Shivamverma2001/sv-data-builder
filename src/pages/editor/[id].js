@@ -17,9 +17,9 @@ const EditorPage = () => {
       content: "Cover Slide",
       filterKey: "coverSlide",
       layouts: [
-        { layout: "horizontal", backgroundImage: "/coverImage1.png", elements: [{ id: "cover-slide-1", type: "widget", widgetType: "coverSlide" }], },
-        { layout: "vertical", backgroundImage: "/coverImage2.png", elements: [{ id: "cover-slide-1", type: "widget", widgetType: "coverSlide" }], },
-        { layout: "reverseHorizontal", backgroundImage: "/coverImage3.png", elements: [{ id: "cover-slide-1", type: "widget", widgetType: "coverSlide" }], },
+        { layout: "horizontal", backgroundImage: "/coverImage1.png", previewImage: "/previewLayouts/CoverSlideLayoutPreview/CoverSlideLayout1.png", elements: [{ id: "cover-slide-1", type: "widget", widgetType: "coverSlide" }], },
+        { layout: "vertical", backgroundImage: "/coverImage1.png", previewImage: "/previewLayouts/CoverSlideLayoutPreview/CoverSlideLayout2.png", elements: [{ id: "cover-slide-2", type: "widget", widgetType: "coverSlide" }], },
+        { layout: "reverseHorizontal", backgroundImage: "/coverImage1.png", previewImage: "/previewLayouts/CoverSlideLayoutPreview/CoverSlideLayout3.png", elements: [{ id: "cover-slide-3", type: "widget", widgetType: "coverSlide" }], },
       ],
     },
     {
@@ -28,8 +28,8 @@ const EditorPage = () => {
       content: "This is the content of the slide.",
       filterKey: "portfolioAllocation",
       layouts: [
-        { layout: "horizontal", elements: [{ id: "portfolio-allocation", type: "widget", widgetType: "portfolioAllocation" }] },
-        { layout: "vertical", elements: [{ id: "portfolio-allocation-2", type: "widget", widgetType: "portfolioAllocation" }] },
+        { layout: "horizontal", previewImage: "/previewLayouts/PortfolioAllocationLayouts/PortfolioAllocationPreviewLayout1.png", elements: [{ id: "portfolio-allocation", type: "widget", widgetType: "portfolioAllocation" }] },
+        { layout: "vertical", previewImage: "/previewLayouts/PortfolioAllocationLayouts/PortfolioAllocationPreviewLayout2.png", elements: [{ id: "portfolio-allocation-2", type: "widget", widgetType: "portfolioAllocation" }] },
       ],
     },
     {
@@ -38,10 +38,10 @@ const EditorPage = () => {
       content: "This is the content of the slide.",
       filterKey: "performanceReview",
       layouts: [
-        { layout: "horizontal", elements: [{ id: "performance-review-1", type: "widget", widgetType: "performancePreview" }] },
-        { layout: "vertical", elements: [{ id: "performance-review-2", type: "widget", widgetType: "performancePreview" }] },
-        { layout: "horizontalReverse", elements: [{ id: "performance-review-3", type: "widget", widgetType: "performancePreview" }] },
-        { layout: "verticalReverse", elements: [{ id: "performance-review-4", type: "widget", widgetType: "performancePreview" }] },
+        { layout: "horizontal", previewImage: "/previewLayouts/PortfolioAllocationLayouts/PortfolioAllocationPreviewLayout1.png", elements: [{ id: "performance-review-1", type: "widget", widgetType: "performancePreview" }] },
+        { layout: "vertical", previewImage: "/previewLayouts/PortfolioAllocationLayouts/PortfolioAllocationPreviewLayout1.png", elements: [{ id: "performance-review-2", type: "widget", widgetType: "performancePreview" }] },
+        { layout: "horizontalReverse", previewImage: "/previewLayouts/PortfolioAllocationLayouts/PortfolioAllocationPreviewLayout1.png", elements: [{ id: "performance-review-3", type: "widget", widgetType: "performancePreview" }] },
+        { layout: "verticalReverse",previewImage: "/previewLayouts/PortfolioAllocationLayouts/PortfolioAllocationPreviewLayout1.png", elements: [{ id: "performance-review-4", type: "widget", widgetType: "performancePreview" }] },
       ],
     },
   ];
@@ -227,22 +227,18 @@ const EditorPage = () => {
                 >
                   {slide.layouts && slide.layouts.length > 0 ? (
                     slide.layouts
-                      .filter((layoutObj) => layoutObj.layout === slideLayouts[slide.id]) // Filter layouts by the selected layout of this slide
+                      .filter((layoutObj) => layoutObj.layout === slideLayouts[slide.id])
                       .map((layoutObj) => (
                         <div key={layoutObj.layout} className="h-full w-full">
-                          {layoutObj.elements.map((element) => {
-                            if (element.type === "widget") {
-                              return (
-                                <div key={element.id} className="h-full w-full">
-                                  {renderWidget(element, layoutObj.layout)} {/* Dynamically render widget */}
-                                </div>
-                              );
-                            } else if (element.type === "text") {
-                              return <p key={element.id}>{element.content}</p>; // For non-widget elements (e.g., text)
-                            } else {
-                              return null; // Add handling for other types of elements if needed
-                            }
-                          })}
+                          <div
+                            className="w-[100%] h-[100%]"
+                            style={{
+                              backgroundImage: `url(${layoutObj.previewImage})`,
+                              backgroundSize: 'contain',  // Ensure the entire image is visible
+                              backgroundPosition: 'center',  // Center the image inside the div
+                              backgroundRepeat: 'no-repeat'  // Prevent image from repeating
+                            }}
+                          ></div>
                         </div>
                       ))
                   ) : (
@@ -257,25 +253,24 @@ const EditorPage = () => {
         </div>
 
         {/* Canvas: Content area for the selected layout */}
-        <div className={`${isSidebarOpen ? "w-[60%]" : "w-[80%]"
-          }
-          flex-grow  border p-4 flex mt-auto mb-auto items-center justify-center h-[80%]`} style={{ backgroundColor: "#f5f5f5" }}>
-          <div className="flex-grow w-[95%] bg-white border  h-[90%] shadow-md hover:shadow-lg transition-all duration-300 ease-in-out">
+        <div className={`
+          w-[60%] border p-4 flex m-auto items-center justify-center h-[80%] rounded-lg`} style={{ backgroundColor: "#f5f5f5" }}>
+          <div className="w-[95%] bg-white border  h-[90%] shadow-md hover:shadow-lg transition-all duration-300 ease-in-out">
             {/* Render the elements dynamically for the selected layout */}
             {currentSlide.layouts
               ? currentSlide.layouts
-                .filter((layoutObj) => layoutObj.layout === slideLayouts[currentSlide.id]) // Only show the selected layout for the current slide
+                .filter((layoutObj) => layoutObj.layout === slideLayouts[currentSlide.id])
                 .map((layoutObj) => (
-                  <div key={layoutObj.layout} className="w-full h-full">
+                  <div key={layoutObj.layout} className="w-full h-full rounded-lg">
                     {layoutObj.elements.map((element) => {
                       if (element.type === "widget") {
                         return (
                           <div key={element.id} className="w-full h-full">
-                            {renderWidget(element, slideLayouts[currentSlide.id])} {/* Dynamically render widget */}
+                            {renderWidget(element, slideLayouts[currentSlide.id])} 
                           </div>
                         );
                       } else {
-                        return <p key={element.id}>{element.title}</p>; // For non-widget elements (e.g., text)
+                        return <p key={element.id}>{element.title}</p>; 
                       }
                     })}
                     <h6>{currentSlide.id}</h6>
@@ -303,17 +298,15 @@ const EditorPage = () => {
                     `}
                     onClick={() => handleLayoutChange(currentSlide.id, layoutObj.layout)}
                   >
-                    {layoutObj.elements.map((element) => {
-                      if (element.type === "widget") {
-                        return (
-                          <div key={element.id} className="w-full h-full">
-                            {renderWidget(element, layoutObj.layout)} {/* Dynamically render widget */}
-                          </div>
-                        );
-                      } else {
-                        return <p key={element.id}>{element.content}</p>; // For non-widget elements (e.g., text)
-                      }
-                    })}
+                    <div
+                      className="w-[100%] h-[100%]"
+                      style={{
+                        backgroundImage: `url(${layoutObj.previewImage})`,
+                        backgroundSize: 'contain',  // Ensure the entire image is visible
+                        backgroundPosition: 'center',  // Center the image inside the div
+                        backgroundRepeat: 'no-repeat'  // Prevent image from repeating
+                      }}
+                    ></div>
                   </div>
                 );
               })
