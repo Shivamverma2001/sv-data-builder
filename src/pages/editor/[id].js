@@ -38,10 +38,10 @@ const EditorPage = () => {
       content: "This is the content of the slide.",
       filterKey: "performanceReview",
       layouts: [
-        { layout: "horizontal", previewImage: "/previewLayouts/PortfolioAllocationLayouts/PortfolioAllocationPreviewLayout1.png", elements: [{ id: "performance-review-1", type: "widget", widgetType: "performancePreview" }] },
-        { layout: "vertical", previewImage: "/previewLayouts/PortfolioAllocationLayouts/PortfolioAllocationPreviewLayout1.png", elements: [{ id: "performance-review-2", type: "widget", widgetType: "performancePreview" }] },
-        { layout: "horizontalReverse", previewImage: "/previewLayouts/PortfolioAllocationLayouts/PortfolioAllocationPreviewLayout1.png", elements: [{ id: "performance-review-3", type: "widget", widgetType: "performancePreview" }] },
-        { layout: "verticalReverse",previewImage: "/previewLayouts/PortfolioAllocationLayouts/PortfolioAllocationPreviewLayout1.png", elements: [{ id: "performance-review-4", type: "widget", widgetType: "performancePreview" }] },
+        { layout: "horizontal", previewImage: "/previewLayouts/PerformancePreviewLayouts/PerformancePreviewLayout1.png", elements: [{ id: "performance-review-1", type: "widget", widgetType: "performancePreview" }] },
+        { layout: "vertical", previewImage: "/previewLayouts/PerformancePreviewLayouts/PerformancePreviewLayout2.png", elements: [{ id: "performance-review-2", type: "widget", widgetType: "performancePreview" }] },
+        { layout: "horizontalReverse", previewImage: "/previewLayouts/PerformancePreviewLayouts/PerformancePreviewLayout3.png", elements: [{ id: "performance-review-3", type: "widget", widgetType: "performancePreview" }] },
+        { layout: "verticalReverse",previewImage: "/previewLayouts/PerformancePreviewLayouts/PerformancePreviewLayout4.png", elements: [{ id: "performance-review-4", type: "widget", widgetType: "performancePreview" }] },
       ],
     },
   ];

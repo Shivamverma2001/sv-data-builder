@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Label, Pie, PieChart } from "recharts";
+import { Pie, PieChart } from "recharts";
 import {
   Card,
   CardContent,
@@ -13,12 +13,7 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 
-// Example chart data
-const chartData = [
-  { browser: "debt", visitors: 275, fill: "#458cbf" },
-  { browser: "equity", visitors: 200, fill: "#3d68cc" },
-];
-
+// Example chart config
 const chartConfig = {
   visitors: {
     label: "Visitors",
@@ -33,10 +28,20 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
-const HouseViewCard = ({ containerSize }: { containerSize: { width: number; height: number } }) => {
+const HouseViewCard = ({
+  containerSize,
+  chartData,
+  mainTitle,
+  subTitle,
+}: {
+  containerSize: { width: number; height: number };
+  chartData: { browser: string; visitors: number; fill: string }[];
+  mainTitle: string; // Title for the card (e.g., "4.4")
+  subTitle: string; // Subtitle for the card (e.g., "Assets")
+}) => {
   const totalVisitors = React.useMemo(() => {
     return chartData.reduce((acc, curr) => acc + curr.visitors, 0);
-  }, []);
+  }, [chartData]);
 
   // Dynamic styles based on container width
   let padding = "p-4";
@@ -86,7 +91,7 @@ const HouseViewCard = ({ containerSize }: { containerSize: { width: number; heig
     innerRadius = 20;
     outerRadius = 40;
     gap = "gap-4";
-    subHeadingSize = "14px"
+    subHeadingSize = "14px";
     headingSize = "30px"; // Adjusted to pixel value
     spaceY = "space-y-1.5";
     tSpanDis = 24;
@@ -110,15 +115,16 @@ const HouseViewCard = ({ containerSize }: { containerSize: { width: number; heig
               innerRadius={innerRadius}
               outerRadius={outerRadius}
               strokeWidth={5}
-            >
-            </Pie>
+            />
           </PieChart>
         </ChartContainer>
       </CardContent>
       <CardHeader className={`items-center p-0`}>
-        {/* Apply headingSize directly as inline style */}
-        <CardTitle style={{ fontSize: headingSize, color: "#458cbf" }}>4.4</CardTitle>
-        <CardTitle style={{ fontSize: subHeadingSize }}>Assets</CardTitle>
+        {/* Main title and subtitle are now passed as props */}
+        <CardTitle className="mb-1 font-bold" style={{ fontSize: headingSize, color: "#3d68cc" }}>
+          {mainTitle}
+        </CardTitle>
+        <CardTitle style={{ fontSize: subHeadingSize }}>{subTitle}</CardTitle>
       </CardHeader>
     </Card>
   );

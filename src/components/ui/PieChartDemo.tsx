@@ -13,31 +13,23 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 
-// Updated chart data with blue-themed colors
-const chartData = [
-  { browser: "Debt", visitors: 275, fill: "#458cbf" }, // Light Blue
-  { browser: "Equity", visitors: 200, fill: "#3d68cc" }, // Dark Blue
-];
+// Define the type for the component props, accepting chartData, chartConfig, containerSize, and title as props
+interface PieChartDemoProps {
+  chartData: { browser: string; visitors: number; fill: string }[];
+  chartConfig: ChartConfig;
+  containerSize: { width: number; height: number };
+  title: string; // New prop for the title
+}
 
-// Updated chart configuration for blue theme
-const chartConfig = {
-  visitors: {
-    label: "Visitors",
-  },
-  debt: {
-    label: "Debt",
-    color: "#458cbf",
-  },
-  equity: {
-    label: "Equity",
-    color: "#3d68cc",
-  },
-} satisfies ChartConfig;
-
-const PieChartDemo = ({ containerSize }: { containerSize: { width: number; height: number } }) => {
+const PieChartDemo: React.FC<PieChartDemoProps> = ({
+  chartData,
+  chartConfig,
+  containerSize,
+  title, // Destructure the title prop
+}) => {
   const totalVisitors = React.useMemo(() => {
     return chartData.reduce((acc, curr) => acc + curr.visitors, 0);
-  }, []);
+  }, [chartData]);
 
   // Dynamic styles based on container width
   let padding = "p-4";
@@ -90,8 +82,8 @@ const PieChartDemo = ({ containerSize }: { containerSize: { width: number; heigh
   return (
     <Card className="flex flex-col border-0 shadow-none">
       <CardHeader className={`items-center pb-0 ${spaceY} ${gap} ${padding}`}>
-        {/* Apply headingSize directly as inline style */}
-        <CardTitle style={{ fontSize: headingSize }}>Assets</CardTitle>
+        {/* Apply headingSize directly as inline style and use the title prop */}
+        <CardTitle className="font-bold" style={{ fontSize: headingSize }}>{title}</CardTitle>
       </CardHeader>
       <CardContent className="flex-1 pb-0 p-1">
         <ChartContainer
