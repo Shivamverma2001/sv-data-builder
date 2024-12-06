@@ -73,23 +73,26 @@ const EditorPage = () => {
   const isInitialMount = useRef(true);
 
   useEffect(() => {
-    // Load currentSlides from local storage on initial mount
-    const storedSlides = localStorage.getItem('currentSlides');
-    if (storedSlides && JSON.parse(storedSlides).length > 0) {
-      const parsedSlides = JSON.parse(storedSlides);
-      setCurrentSlides(parsedSlides);
-      setCurrentSlide(parsedSlides[0] || null);
-    } else if (isInitialMount.current) {
-      if (selectedItemsArray.length > 0) {
-        const filteredSlides = slides.filter(
-          (slide) => selectedItemsArray.includes(slide.filterKey) || slide.id === 1
-        );
-        setCurrentSlides(filteredSlides);
-        setCurrentSlide(filteredSlides[0] || null);
-      }
+    // Only run this effect when selectedItemsArray changes and is not empty
+    if (selectedItemsArray.length > 0 && isInitialMount.current) {
+      const filteredSlides = slides.filter(
+        (slide) => selectedItemsArray.includes(slide.filterKey) || slide.id === 1
+      );
+      setCurrentSlides(filteredSlides);
+      setCurrentSlide(filteredSlides[0] || null);
+      // Save to localStorage immediately after setting the slides
+      localStorage.setItem('currentSlides', JSON.stringify(filteredSlides));
       isInitialMount.current = false;
+    } else if (!isInitialMount.current) {
+      // Load from localStorage if it exists and we're not in initial mount
+      const storedSlides = localStorage.getItem('currentSlides');
+      if (storedSlides) {
+        const parsedSlides = JSON.parse(storedSlides);
+        setCurrentSlides(parsedSlides);
+        setCurrentSlide(parsedSlides[0] || null);
+      }
     }
-  }, []);
+  }, []); // Add selectedItemsArray as a dependency
 
   useEffect(() => {
     // Save currentSlides to local storage whenever it changes
