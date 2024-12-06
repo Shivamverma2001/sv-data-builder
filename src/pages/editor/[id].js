@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/router";
 import PortfolioAllocation from "../../widgets/PortfolioAllocation"; // Import PortfolioAllocation widget
 import CoverSlide from '../../widgets/CoverSlide';
@@ -7,6 +7,93 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTrashAlt } from '@fortawesome/free-solid-svg-icons';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { StrictMode } from 'react';
+import { 
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog"; // Add these imports
+
+// Create a memoized slide item component
+const SlideItem = React.memo(({ slide, isSelected, onSelect }) => (
+  <li className="flex items-center space-x-2">
+    <div className="relative flex items-center">
+      <input
+        type="checkbox"
+        id={`new-${slide.filterKey}`}
+        checked={isSelected}
+        onChange={() => onSelect(slide.filterKey)}
+        className="peer h-5 w-5 text-blue-600 border-gray-300 rounded 
+          focus:ring-blue-500 transition-all duration-200 ease-in-out
+          cursor-pointer"
+      />
+      <label 
+        htmlFor={`new-${slide.filterKey}`} 
+        className="ml-2 text-xl font-medium text-gray-700 cursor-pointer 
+          select-none transition-colors duration-200 ease-in-out 
+          hover:text-gray-900 peer-checked:text-blue-600"
+      >
+        {slide.title}
+      </label>
+    </div>
+  </li>
+));
+
+// Create a memoized modal component
+const AddSlideModal = React.memo(({ 
+  isOpen, 
+  onClose, 
+  availableSlides, 
+  selections, 
+  onSelectionChange, 
+  onAddSlides 
+}) => (
+  <Dialog open={isOpen} onOpenChange={onClose}>
+    <DialogContent className="sm:max-w-[750px]">
+      <DialogHeader>
+        <DialogTitle className="text-3xl font-bold">Add New Slides</DialogTitle>
+      </DialogHeader>
+      <div className="mt-4 ml-2">
+        <ul className="grid grid-cols-2 gap-4">
+          {availableSlides.map((slide) => (
+            <SlideItem
+              key={slide.id}
+              slide={slide}
+              isSelected={selections.includes(slide.filterKey)}
+              onSelect={onSelectionChange}
+            />
+          ))}
+        </ul>
+        {availableSlides.length === 0 && (
+          <div className="text-center text-gray-500 py-4">
+            All available slides have been added
+          </div>
+        )}
+      </div>
+      <div className="flex justify-end space-x-2 mt-4">
+        <button
+          className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border 
+            border-gray-300 rounded-md hover:bg-gray-50 transition-colors 
+            duration-200 ease-in-out focus:outline-none focus:ring-2 
+            focus:ring-offset-2 focus:ring-blue-500"
+          onClick={onClose}
+        >
+          Cancel
+        </button>
+        <button
+          className="px-4 py-2 text-sm font-medium text-white bg-blue-600 
+            rounded-md hover:bg-blue-700 transition-colors duration-200 
+            ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2 
+            focus:ring-blue-500"
+          onClick={onAddSlides}
+        >
+          Apply
+        </button>
+      </div>
+    </DialogContent>
+  </Dialog>
+));
 
 const EditorPage = () => {
   const router = useRouter();
@@ -73,30 +160,39 @@ const EditorPage = () => {
   const isInitialMount = useRef(true);
 
   useEffect(() => {
-    // Only run this effect when selectedItemsArray changes and is not empty
+    // Check if there are selected items from the URL
     if (selectedItemsArray.length > 0 && isInitialMount.current) {
       const filteredSlides = slides.filter(
         (slide) => selectedItemsArray.includes(slide.filterKey) || slide.id === 1
       );
       setCurrentSlides(filteredSlides);
       setCurrentSlide(filteredSlides[0] || null);
-      // Save to localStorage immediately after setting the slides
       localStorage.setItem('currentSlides', JSON.stringify(filteredSlides));
       isInitialMount.current = false;
-    } else if (!isInitialMount.current) {
-      // Load from localStorage if it exists and we're not in initial mount
+    } else {
+      // On refresh or subsequent loads, try to get slides from localStorage
       const storedSlides = localStorage.getItem('currentSlides');
       if (storedSlides) {
         const parsedSlides = JSON.parse(storedSlides);
         setCurrentSlides(parsedSlides);
         setCurrentSlide(parsedSlides[0] || null);
+      } else if (selectedItemsArray.length > 0) {
+        // If no stored slides but we have URL parameters
+        const filteredSlides = slides.filter(
+          (slide) => selectedItemsArray.includes(slide.filterKey) || slide.id === 1
+        );
+        setCurrentSlides(filteredSlides);
+        setCurrentSlide(filteredSlides[0] || null);
+        localStorage.setItem('currentSlides', JSON.stringify(filteredSlides));
       }
     }
-  }, []); // Add selectedItemsArray as a dependency
+  }, []); // Add selectedItemsArray as dependency
 
+  // Add another useEffect to save changes when currentSlides updates
   useEffect(() => {
-    // Save currentSlides to local storage whenever it changes
-    localStorage.setItem('currentSlides', JSON.stringify(currentSlides));
+    if (currentSlides.length > 0) {
+      localStorage.setItem('currentSlides', JSON.stringify(currentSlides));
+    }
   }, [currentSlides]);
 
   // Function to render widgets dynamically based on layout
@@ -156,6 +252,73 @@ const EditorPage = () => {
 
     setCurrentSlides(items);
   };
+
+  const [isAddSlideModalOpen, setIsAddSlideModalOpen] = useState(false);
+  const [newSlideSelections, setNewSlideSelections] = useState([]);
+
+  // Memoize available slides
+  const availableSlides = React.useMemo(() => 
+    slides.filter(slide => 
+      slide.id !== 1 && 
+      !currentSlides.some(currentSlide => currentSlide.filterKey === slide.filterKey)
+    ),
+    [slides, currentSlides]
+  );
+
+  // Memoize handlers
+  const handleSelectionChange = useCallback((filterKey) => {
+    setNewSlideSelections(prev => {
+      const isSelected = prev.includes(filterKey);
+      return isSelected 
+        ? prev.filter(key => key !== filterKey)
+        : [...prev, filterKey];
+    });
+  }, []);
+
+  const handleAddSlides = useCallback(() => {
+    const newSlides = slides
+      .filter(slide => 
+        newSlideSelections.includes(slide.filterKey) && 
+        slide.id !== 1 &&
+        !currentSlides.some(currentSlide => currentSlide.filterKey === slide.filterKey)
+      )
+      .map(slide => ({
+        ...slide,
+        layouts: slide.layouts.map(layout => ({
+          ...layout,
+          elements: layout.elements.map(element => ({ ...element }))
+        }))
+      }));
+    
+    setCurrentSlides(prevSlides => [...prevSlides, ...newSlides]);
+    
+    const newLayoutsEntries = newSlides.map(slide => [
+      slide.id,
+      slide.layouts[0].layout
+    ]);
+    setSlideLayouts(prevLayouts => ({
+      ...prevLayouts,
+      ...Object.fromEntries(newLayoutsEntries)
+    }));
+
+    setIsAddSlideModalOpen(false);
+    setNewSlideSelections([]);
+  }, [newSlideSelections, slides, currentSlides]);
+
+  // Add this inside your DragDropContext component, after the existing slides mapping
+  const addSlideButton = (
+    <div 
+      className="mt-4 p-2 bg-white w-[200px] h-[141px] cursor-pointer rounded-lg 
+        shadow-md hover:shadow-lg transition-all duration-300 ease-in-out
+        flex items-center justify-center"
+      onClick={() => setIsAddSlideModalOpen(true)}
+    >
+      <div className="text-center">
+        <div className="text-4xl text-gray-400 mb-2">+</div>
+        <div className="text-sm text-gray-600">Add Slide</div>
+      </div>
+    </div>
+  );
 
   return (
     <div className="h-screen w-full flex flex-col" style={{ fontFamily: globalFont }}>
@@ -303,6 +466,7 @@ const EditorPage = () => {
                     </Draggable>
                   ))}
                   {provided.placeholder}
+                  {addSlideButton}
                 </div>
               )}
             </Droppable>
@@ -384,6 +548,16 @@ const EditorPage = () => {
           </div>
         </div>
       </div>
+
+      {/* Add the modal component before the main content */}
+      <AddSlideModal
+        isOpen={isAddSlideModalOpen}
+        onClose={() => setIsAddSlideModalOpen(false)}
+        availableSlides={availableSlides}
+        selections={newSlideSelections}
+        onSelectionChange={handleSelectionChange}
+        onAddSlides={handleAddSlides}
+      />
     </div>
   );
 };
