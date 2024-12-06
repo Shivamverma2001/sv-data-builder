@@ -41,7 +41,11 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 // AreaChartDemo component with bonds and equity data
-const AreaChartDemo = ({ containerSize }) => {
+interface AreaChartDemoProps {
+  containerSize?: { width: number };  // Updated type to match actual usage
+}
+
+const AreaChartDemo: React.FC<AreaChartDemoProps> = ({ containerSize = { width: 300 } }) => {  // Added default value
   // Default styles
   let padding = "p-4";
   let fontSize = "text-base";
@@ -122,7 +126,7 @@ const AreaChartDemo = ({ containerSize }) => {
               left: 12,
               right: 12,
             }}
-            className="h-[100%]"
+            className="h-[50%]"
           >
             <CartesianGrid vertical={false} />
             <XAxis

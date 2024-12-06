@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const CardWithForm = () => {
-  const [selectedCustomer, setSelectedCustomer] = React.useState(null);
+  const [selectedCustomer, setSelectedCustomer] = React.useState<string | null>(null);
   const router = useRouter();
 
   const handleCreate = () => {

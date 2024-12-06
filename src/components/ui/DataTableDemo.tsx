@@ -91,7 +91,7 @@ export const columns: ColumnDef<Bond>[] = [
   {
     accessorKey: "yieldRate",
     header: "Yield Rate (%)",
-    cell: ({ row }) => <div>{row.getValue("yieldRate").toFixed(2)}%</div>,
+    cell: ({ row }) => <div>{(row.getValue("yieldRate") as number).toFixed(2)}%</div>,
   },
   {
     accessorKey: "status",

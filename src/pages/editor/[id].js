@@ -5,6 +5,8 @@ import CoverSlide from '../../widgets/CoverSlide';
 import PerformancePreview from "../../widgets/PerformancePreview";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTrashAlt } from '@fortawesome/free-solid-svg-icons';
+import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
+import { StrictMode } from 'react';
 
 const EditorPage = () => {
   const router = useRouter();
@@ -22,7 +24,7 @@ const EditorPage = () => {
       layouts: [
         { layout: "horizontal", backgroundImage: "/coverImage1.png", previewImage: "/previewLayouts/CoverSlideLayoutPreview/CoverSlideLayout2.png", elements: [{ id: "cover-slide-1", type: "widget", widgetType: "coverSlide" }] },
         { layout: "vertical", backgroundImage: "/coverImage1.png", previewImage: "/previewLayouts/CoverSlideLayoutPreview/CoverSlideLayout1.png", elements: [{ id: "cover-slide-2", type: "widget", widgetType: "coverSlide" }] },
-        { layout: "reverseHorizontal", backgroundImage: "/coverImage1.png", previewImage: "/previewLayouts/CoverSlideLayoutPreview/CoverSlideLayout3.png", elements: [{ id: "cover-slide-3", type: "widget", widgetType: "coverSlide" }] },
+        { layout: "horizontalReverse", backgroundImage: "/coverImage1.png", previewImage: "/previewLayouts/CoverSlideLayoutPreview/CoverSlideLayout3.png", elements: [{ id: "cover-slide-3", type: "widget", widgetType: "coverSlide" }] },
       ],
     },
     {
@@ -141,6 +143,17 @@ const EditorPage = () => {
     });
   };
 
+  // Function to handle drag end
+  const handleOnDragEnd = (result) => {
+    if (!result.destination) return;
+
+    const items = Array.from(currentSlides);
+    const [reorderedItem] = items.splice(result.source.index, 1);
+    items.splice(result.destination.index, 0, reorderedItem);
+
+    setCurrentSlides(items);
+  };
+
   return (
     <div className="h-screen w-full flex flex-col" style={{ fontFamily: globalFont }}>
       {/* Toolbar */}
@@ -210,63 +223,87 @@ const EditorPage = () => {
         </button>
         {/* Sidebar 1: This will show the widgets directly */}
         <div className={`${isSidebarOpen ? "w-[250px] p-4" : "w-0 p-0"
-          } transition-all duration-300 overflow-hidden border-r-2 pt-0 border-gray-300 overflow-y-auto`} style={{ backgroundColor: "#f5f5f5" }}>
-          <h3 className="text-md font-semibold text-right sticky top-0 z-10 h-[5%] p-2" style={{ backgroundColor: "#f5f5f5" }}>Slide Selector</h3>
-          <div className="space-y-4 w-full">
-            <ul className="space-y-2">
-              {console.log("currentSlides", currentSlides)}
-              {currentSlides.map((slide) => (
+          } transition-all duration-300 overflow-hidden border-r-2 pt-0 border-gray-300 overflow-y-auto`} 
+          style={{ backgroundColor: "#f5f5f5" }}
+        >
+          <h3 className="text-md font-semibold text-right sticky top-0 z-10 h-[5%] p-2" 
+            style={{ backgroundColor: "#f5f5f5" }}
+          >
+            Slide Selector
+          </h3>
+          <DragDropContext onDragEnd={handleOnDragEnd}>
+            <Droppable droppableId="SLIDES_LIST">
+              {(provided) => (
                 <div
-                  key={slide.id}
-                  onClick={() => {
-                    setCurrentSlide(slide);
-                  }}
-                  className={`
-                    mt-4 p-2 bg-white w-[200px] h-[141px]
-                    cursor-pointer rounded-lg
-                    ${currentSlide && currentSlide.id === slide.id ? 'border-4 border-blue-500' : 'hover:border-2 hover:border-light-blue-500'}
-                    shadow-md hover:shadow-lg transition-all duration-300 ease-in-out
-                    relative
-                    group
-                  `}
+                  {...provided.droppableProps}
+                  ref={provided.innerRef}
+                  className="space-y-2"
                 >
-                  {/* Add delete button */}
-                  <button
-                    className="absolute top-2 right-2 bg-transparent text-red-500 rounded-full w-6 h-6 flex items-center justify-center hover:scale-110 transition-all duration-300 z-10
-                    opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                    onClick={(e) => {
-                      e.stopPropagation(); // Prevent slide selection when clicking delete
-                      handleDeleteSlide(slide.id);
-                    }}
-                  >
-                    <FontAwesomeIcon icon={faTrashAlt} />
-                  </button>
-                  
-                  {slide.layouts && slide.layouts.length > 0 ? (
-                    slide.layouts
-                      .filter((layoutObj) => layoutObj.layout === slideLayouts[slide.id])
-                      .map((layoutObj) => (
-                        <div key={layoutObj.layout} className="h-full w-full">
-                          <div
-                            className="w-[100%] h-[100%]"
-                            style={{
-                              backgroundImage: `url(${layoutObj.previewImage})`,
-                              backgroundSize: 'contain',  // Ensure the entire image is visible
-                              backgroundPosition: 'center',  // Center the image inside the div
-                              backgroundRepeat: 'no-repeat'  // Prevent image from repeating
+                  {currentSlides.map((slide, index) => (
+                    <Draggable
+                      key={slide.id}
+                      draggableId={`draggable-${slide.id}`}
+                      index={index}
+                    >
+                      {(provided, snapshot) => (
+                        <div
+                          ref={provided.innerRef}
+                          {...provided.draggableProps}
+                          {...provided.dragHandleProps}
+                          onClick={() => setCurrentSlide(slide)}
+                          className={`
+                            mt-4 p-2 bg-white w-[200px] h-[141px]
+                            cursor-pointer rounded-lg
+                            ${currentSlide && currentSlide.id === slide.id ? 'border-4 border-blue-500' : 'hover:border-2 hover:border-light-blue-500'}
+                            shadow-md hover:shadow-lg transition-all duration-300 ease-in-out
+                            relative
+                            group
+                            ${snapshot.isDragging ? 'opacity-50' : ''}
+                          `}
+                        >
+                          {/* Slide content */}
+                          <button
+                            className="absolute top-2 right-2 bg-transparent text-red-500 rounded-full w-6 h-6 flex items-center justify-center hover:scale-110 transition-all duration-300 z-10
+                            opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDeleteSlide(slide.id);
                             }}
-                          ></div>
+                          >
+                            <FontAwesomeIcon icon={faTrashAlt} />
+                          </button>
+                          
+                          {/* Slide layouts */}
+                          {slide.layouts && slide.layouts.length > 0 ? (
+                            slide.layouts
+                              .filter((layoutObj) => layoutObj.layout === slideLayouts[slide.id])
+                              .map((layoutObj) => (
+                                <div key={layoutObj.layout} className="h-full w-full">
+                                  <div
+                                    className="w-[100%] h-[100%]"
+                                    style={{
+                                      backgroundImage: `url(${layoutObj.previewImage})`,
+                                      backgroundSize: 'contain',
+                                      backgroundPosition: 'center',
+                                      backgroundRepeat: 'no-repeat'
+                                    }}
+                                  ></div>
+                                </div>
+                              ))
+                          ) : (
+                            <div className="mt-4 w-full">
+                              <h5>No layouts available for this slide.</h5>
+                            </div>
+                          )}
                         </div>
-                      ))
-                  ) : (
-                    <div className="mt-4 w-full">
-                      <h5>No layouts available for this slide.</h5>
-                    </div>
-                  )}
+                      )}
+                    </Draggable>
+                  ))}
+                  {provided.placeholder}
                 </div>
-              ))}
-            </ul>
-          </div>
+              )}
+            </Droppable>
+          </DragDropContext>
         </div>
 
         {/* Canvas: Content area for the selected layout */}
