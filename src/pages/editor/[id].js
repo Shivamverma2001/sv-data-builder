@@ -1,14 +1,17 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/router";
 import PortfolioAllocation from "../../widgets/PortfolioAllocation"; // Import PortfolioAllocation widget
 import CoverSlide from '../../widgets/CoverSlide';
 import PerformancePreview from "../../widgets/PerformancePreview";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faTrashAlt } from '@fortawesome/free-solid-svg-icons';
 
 const EditorPage = () => {
   const router = useRouter();
   const { selectedItems } = router.query;
   const selectedItemsArray = Array.isArray(selectedItems) ? selectedItems : selectedItems?.split(",") || [];
   const [globalFont, setGlobalFont] = useState("Raleway");
+
   // List of slides with different elements including widgets
   const slides = [
     {
@@ -17,9 +20,9 @@ const EditorPage = () => {
       content: "Cover Slide",
       filterKey: "coverSlide",
       layouts: [
-        { layout: "horizontal", backgroundImage: "/coverImage1.png", previewImage: "/previewLayouts/CoverSlideLayoutPreview/CoverSlideLayout2.png", elements: [{ id: "cover-slide-1", type: "widget", widgetType: "coverSlide" }], },
-        { layout: "vertical", backgroundImage: "/coverImage1.png", previewImage: "/previewLayouts/CoverSlideLayoutPreview/CoverSlideLayout1.png", elements: [{ id: "cover-slide-2", type: "widget", widgetType: "coverSlide" }], },
-        { layout: "reverseHorizontal", backgroundImage: "/coverImage1.png", previewImage: "/previewLayouts/CoverSlideLayoutPreview/CoverSlideLayout3.png", elements: [{ id: "cover-slide-3", type: "widget", widgetType: "coverSlide" }], },
+        { layout: "horizontal", backgroundImage: "/coverImage1.png", previewImage: "/previewLayouts/CoverSlideLayoutPreview/CoverSlideLayout2.png", elements: [{ id: "cover-slide-1", type: "widget", widgetType: "coverSlide" }] },
+        { layout: "vertical", backgroundImage: "/coverImage1.png", previewImage: "/previewLayouts/CoverSlideLayoutPreview/CoverSlideLayout1.png", elements: [{ id: "cover-slide-2", type: "widget", widgetType: "coverSlide" }] },
+        { layout: "reverseHorizontal", backgroundImage: "/coverImage1.png", previewImage: "/previewLayouts/CoverSlideLayoutPreview/CoverSlideLayout3.png", elements: [{ id: "cover-slide-3", type: "widget", widgetType: "coverSlide" }] },
       ],
     },
     {
@@ -41,13 +44,13 @@ const EditorPage = () => {
         { layout: "horizontal", previewImage: "/previewLayouts/PerformancePreviewLayouts/PerformancePreviewLayout1.png", elements: [{ id: "performance-review-1", type: "widget", widgetType: "performancePreview" }] },
         { layout: "vertical", previewImage: "/previewLayouts/PerformancePreviewLayouts/PerformancePreviewLayout2.png", elements: [{ id: "performance-review-2", type: "widget", widgetType: "performancePreview" }] },
         { layout: "horizontalReverse", previewImage: "/previewLayouts/PerformancePreviewLayouts/PerformancePreviewLayout3.png", elements: [{ id: "performance-review-3", type: "widget", widgetType: "performancePreview" }] },
-        { layout: "verticalReverse",previewImage: "/previewLayouts/PerformancePreviewLayouts/PerformancePreviewLayout4.png", elements: [{ id: "performance-review-4", type: "widget", widgetType: "performancePreview" }] },
+        { layout: "verticalReverse", previewImage: "/previewLayouts/PerformancePreviewLayouts/PerformancePreviewLayout4.png", elements: [{ id: "performance-review-4", type: "widget", widgetType: "performancePreview" }] },
       ],
     },
   ];
 
   // State to manage the currently selected slide
-  const [currentSlide, setCurrentSlide] = useState(slides[0]); // Default to the first slide
+  const [currentSlide, setCurrentSlide] = useState(null);
   const [currentSlides, setCurrentSlides] = useState([]);
 
   // State to manage the layouts for each slide (keyed by slide ID)
@@ -65,15 +68,31 @@ const EditorPage = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isLayoutbarOpen, setIsLayoutbarOpen] = useState(true);
 
+  const isInitialMount = useRef(true);
+
   useEffect(() => {
-    if (selectedItemsArray.length > 0) {
-      // Filter slides where the filterKey matches one of the selectedItems
-      const filteredSlides = slides.filter(
-        (slide) => selectedItemsArray.includes(slide.filterKey) || slide.id === 1
-      );
-      setCurrentSlides(filteredSlides);
+    // Load currentSlides from local storage on initial mount
+    const storedSlides = localStorage.getItem('currentSlides');
+    if (storedSlides && JSON.parse(storedSlides).length > 0) {
+      const parsedSlides = JSON.parse(storedSlides);
+      setCurrentSlides(parsedSlides);
+      setCurrentSlide(parsedSlides[0] || null);
+    } else if (isInitialMount.current) {
+      if (selectedItemsArray.length > 0) {
+        const filteredSlides = slides.filter(
+          (slide) => selectedItemsArray.includes(slide.filterKey) || slide.id === 1
+        );
+        setCurrentSlides(filteredSlides);
+        setCurrentSlide(filteredSlides[0] || null);
+      }
+      isInitialMount.current = false;
     }
-  }, [selectedItemsArray, slides]);
+  }, []);
+
+  useEffect(() => {
+    // Save currentSlides to local storage whenever it changes
+    localStorage.setItem('currentSlides', JSON.stringify(currentSlides));
+  }, [currentSlides]);
 
   // Function to render widgets dynamically based on layout
   const renderWidget = (widget, renderLayout) => {
@@ -96,6 +115,30 @@ const EditorPage = () => {
       ...prevLayouts,
       [slideId]: newLayout, // Update the layout for the specific slide
     }));
+  };
+
+  // Function to handle slide deletion
+  const handleDeleteSlide = (slideId) => {
+    console.log("Deleting slide:", slideId);
+
+    // Update currentSlides by filtering out the deleted slide
+    setCurrentSlides((prevSlides) => {
+      const updatedSlides = prevSlides.filter((slide) => slide.id !== slideId);
+
+      // If the deleted slide was the current slide, update the current slide
+      if (currentSlide && currentSlide.id === slideId) {
+        setCurrentSlide(updatedSlides.length > 0 ? updatedSlides[0] : null);
+      }
+
+      return updatedSlides;
+    });
+
+    // Update slideLayouts to remove the deleted slide's layouts
+    setSlideLayouts((prevLayouts) => {
+      const newLayouts = { ...prevLayouts };
+      delete newLayouts[slideId]; // Remove layout for deleted slide
+      return newLayouts;
+    });
   };
 
   return (
@@ -137,7 +180,6 @@ const EditorPage = () => {
         </div>
       </div>
 
-
       {/* Main Content */}
       <div className="flex flex-grow h-[80%] w-[100%]" style={{ backgroundColor: "#f5f5f5" }}>
         <button
@@ -172,6 +214,7 @@ const EditorPage = () => {
           <h3 className="text-md font-semibold text-right sticky top-0 z-10 h-[5%] p-2" style={{ backgroundColor: "#f5f5f5" }}>Slide Selector</h3>
           <div className="space-y-4 w-full">
             <ul className="space-y-2">
+              {console.log("currentSlides", currentSlides)}
               {currentSlides.map((slide) => (
                 <div
                   key={slide.id}
@@ -181,10 +224,24 @@ const EditorPage = () => {
                   className={`
                     mt-4 p-2 bg-white w-[200px] h-[141px]
                     cursor-pointer rounded-lg
-                    ${currentSlide.id === slide.id ? 'border-4 border-blue-500' : 'hover:border-2 hover:border-light-blue-500'}
+                    ${currentSlide && currentSlide.id === slide.id ? 'border-4 border-blue-500' : 'hover:border-2 hover:border-light-blue-500'}
                     shadow-md hover:shadow-lg transition-all duration-300 ease-in-out
+                    relative
+                    group
                   `}
                 >
+                  {/* Add delete button */}
+                  <button
+                    className="absolute top-2 right-2 bg-transparent text-red-500 rounded-full w-6 h-6 flex items-center justify-center hover:scale-110 transition-all duration-300 z-10
+                    opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                    onClick={(e) => {
+                      e.stopPropagation(); // Prevent slide selection when clicking delete
+                      handleDeleteSlide(slide.id);
+                    }}
+                  >
+                    <FontAwesomeIcon icon={faTrashAlt} />
+                  </button>
+                  
                   {slide.layouts && slide.layouts.length > 0 ? (
                     slide.layouts
                       .filter((layoutObj) => layoutObj.layout === slideLayouts[slide.id])
@@ -214,10 +271,12 @@ const EditorPage = () => {
 
         {/* Canvas: Content area for the selected layout */}
         <div className={`
-          w-[60%] border p-4 flex m-auto items-center justify-center h-[80%] rounded-lg`} style={{ backgroundColor: "#f5f5f5" }}>
-          <div className="w-[95%] bg-white border  h-[90%] shadow-md hover:shadow-lg transition-all duration-300 ease-in-out">
-            {/* Render the elements dynamically for the selected layout */}
-            {currentSlide.layouts
+          w-[60%] border p-4 flex m-auto items-center justify-center h-[80%] rounded-lg`} 
+          style={{ backgroundColor: "#f5f5f5" }}
+        >
+          <div className="w-[95%] bg-white border h-[90%] shadow-md hover:shadow-lg transition-all duration-300 ease-in-out">
+            {/* Only render if currentSlide is valid */}
+            {currentSlide && currentSlide.layouts
               ? currentSlide.layouts
                 .filter((layoutObj) => layoutObj.layout === slideLayouts[currentSlide.id])
                 .map((layoutObj) => (
@@ -233,44 +292,55 @@ const EditorPage = () => {
                         return <p key={element.id}>{element.title}</p>; 
                       }
                     })}
-                    <h6>{currentSlide.id}</h6>
                   </div>
                 ))
-              : null}
+              : <div className="flex items-center justify-center h-full">
+                  <p className="text-gray-500">Please select a slide</p>
+                </div>
+            }
           </div>
         </div>
 
         {/* Layout Selector: Shows all layouts of the selected slide */}
         <div className={`${isLayoutbarOpen ? "w-[350px] p-4 pt-0" : "w-0 p-0"
-          } transition-all duration-300 overflow-y-auto border-l-2 border-gray-300`} style={{ backgroundColor: "#f5f5f5" }}>
-          <h3 className="text-md font-semibold sticky top-0 h-[5%] z-10 p-2" style={{ backgroundColor: "#f5f5f5" }}>Layout Selector</h3>
+          } transition-all duration-300 overflow-y-auto border-l-2 border-gray-300`} 
+          style={{ backgroundColor: "#f5f5f5" }}
+        >
+          <h3 className="text-md font-semibold sticky top-0 h-[5%] z-10 p-2" 
+            style={{ backgroundColor: "#f5f5f5" }}
+          >
+            Layout Selector
+          </h3>
           <div className="space-y-4 w-full">
-            {/* Loop through all layouts for the selected slide */}
-            {currentSlide.layouts
+            {/* Only show layouts if currentSlide is valid */}
+            {currentSlide && currentSlide.layouts
               ? currentSlide.layouts.map((layoutObj) => {
-                return (
-                  <div
-                    key={layoutObj.layout}
-                    className={`
-                      mt-4 w-[300px] p-2 h-[169px] bg-white cursor-pointer rounded-lg
-                      ${slideLayouts[currentSlide.id] === layoutObj.layout ? 'border-4 border-blue-500' : 'hover:border-2 hover:border-light-blue-500'}
-                      shadow-md hover:shadow-lg transition-all duration-300 ease-in-out rounded-lg¯
-                    `}
-                    onClick={() => handleLayoutChange(currentSlide.id, layoutObj.layout)}
-                  >
+                  return (
                     <div
-                      className="w-[100%] h-[100%]"
-                      style={{
-                        backgroundImage: `url(${layoutObj.previewImage})`,
-                        backgroundSize: 'contain',  // Ensure the entire image is visible
-                        backgroundPosition: 'center',  // Center the image inside the div
-                        backgroundRepeat: 'no-repeat'  // Prevent image from repeating
-                      }}
-                    ></div>
-                  </div>
-                );
-              })
-              : null}
+                      key={layoutObj.layout}
+                      className={`
+                        mt-4 w-[300px] p-2 h-[169px] bg-white cursor-pointer rounded-lg
+                        ${slideLayouts[currentSlide.id] === layoutObj.layout ? 'border-4 border-blue-500' : 'hover:border-2 hover:border-light-blue-500'}
+                        shadow-md hover:shadow-lg transition-all duration-300 ease-in-out rounded-lg
+                      `}
+                      onClick={() => handleLayoutChange(currentSlide.id, layoutObj.layout)}
+                    >
+                      <div
+                        className="w-[100%] h-[100%]"
+                        style={{
+                          backgroundImage: `url(${layoutObj.previewImage})`,
+                          backgroundSize: 'contain',
+                          backgroundPosition: 'center',
+                          backgroundRepeat: 'no-repeat'
+                        }}
+                      ></div>
+                    </div>
+                  );
+                })
+              : <div className="flex items-center justify-center h-20">
+                  <p className="text-gray-500">No layouts available</p>
+                </div>
+            }
           </div>
         </div>
       </div>
