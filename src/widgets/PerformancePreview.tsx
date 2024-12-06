@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { PerformancePreviewHorizontalLayout, PerformancePreviewVerticalLayout, PerformancePreviewHorizontalReverseLayout, PerformancePreviewVerticalReverseLayout } from '../layouts/PerformancePreviewLayout';
 interface PerformancePreviewProps {
-  layout: "horizontal" | "vertical" | "reverseHorizontal" | "verticalReverse";
+  layout: "horizontal" | "vertical" | "horizontalReverse" | "verticalReverse";
 }
 
 const PerformancePreview: React.FC<PerformancePreviewProps> = ({

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { PortfolioAllocationHorizontalLayout, PortfolioAllocationVerticalLayout } from "@/layouts/PortfolioAllocationLayouts";
 interface PortfolioAllocationProps {
-  layout: "horizontal" | "vertical" | "reverseHorizontal";
+  layout: "horizontal" | "vertical";
 }
 
 const PortfolioAllocation: React.FC<PortfolioAllocationProps> = ({

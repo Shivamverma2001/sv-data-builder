@@ -3,7 +3,7 @@ import { LayoutHorizontal, LayoutVertical, LayoutReverseHorizontal } from "../la
 
 interface CoverSlideProps {
   backgroundImage?: string;
-  layout: "horizontal" | "vertical" | "reverseHorizontal";
+  layout: "horizontal" | "vertical" | "horizontalReverse";
 }
 
 const CoverSlide: React.FC<CoverSlideProps> = ({
@@ -42,7 +42,7 @@ const CoverSlide: React.FC<CoverSlideProps> = ({
       vertical: (
         <LayoutVertical containerSize={containerSize} />
       ),
-      reverseHorizontal: (
+      horizontalReverse: (
         <LayoutReverseHorizontal  containerSize={containerSize} />
       ),
     };
