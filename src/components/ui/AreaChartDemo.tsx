@@ -96,7 +96,7 @@ const AreaChartDemo = ({ containerSize }) => {
     marginBottom = "mb-6";
     headingSize = "24px";
     lineHeight = "20px";
-    chartHeight = 300;
+    chartHeight = 100;
     chartWidth = 100;
     xAxisFontSize = "12px";  // Adjust font size for large screens
     xAxisHeight = 24;        // Adjust height for large screens
@@ -122,7 +122,7 @@ const AreaChartDemo = ({ containerSize }) => {
               left: 12,
               right: 12,
             }}
-            className="jellllll"
+            className="h-[100%]"
           >
             <CartesianGrid vertical={false} />
             <XAxis
