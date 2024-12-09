@@ -428,26 +428,27 @@ const EditorPage = () => {
     </div>
   );
 
-  // Update fontOptions to match the new structure
-  const fontOptions = [
-    {
-      category: "Fonts",
-      items: [
-        { label: "Arial", value: "Arial" },
-        { label: "Times New Roman", value: "Times New Roman" },
-        { label: "Raleway", value: "Raleway" },
-      ]
-    }
-  ];
 
   // Add these options arrays
   const dropdownOptions = [
     {
       category: "Font",
       items: [
-        { label: "Arial", value: "Arial" },
-        { label: "Times New Roman", value: "Times New Roman" },
-        { label: "Raleway", value: "Raleway" },
+        { 
+          label: "Arial", 
+          value: "font:Arial", 
+          preview: "/fonts/Arial.png"  // Update path to match your font preview image
+        },
+        { 
+          label: "Times New Roman", 
+          value: "font:Times New Roman", 
+          preview: "/fonts/timesNewRoman.jpeg"  // Update path to match your font preview image
+        },
+        { 
+          label: "Raleway", 
+          value: "font:Raleway", 
+          preview: "/fonts/Raleway.png"  // Update path to match your font preview image
+        },
       ]
     },
     {
@@ -487,25 +488,21 @@ const EditorPage = () => {
     const [type, val] = value.split(':');
     console.log("Type:", type, "Value:", val);
     
-    
     switch(type) {
       case 'font':
         setGlobalFont(val);
         break;
       case 'bgcolor':
-        // Handle background color change
         if (currentSlide) {
           // Add your background color change logic here
         }
         break;
       case 'bgimage':
-        // Handle background image change (only for first slide)
         if (currentSlide && currentSlide.id === 1) {
           // Add your background image change logic here
         }
         break;
       case 'coverimage':
-        // Handle cover image change (only for cover slide)
         if (currentSlide && currentSlide.filterKey === 'coverSlide') {
           console.log("Updating cover image to:", val);
           
@@ -536,7 +533,6 @@ const EditorPage = () => {
         break;
       case 'textbox':
         // Handle adding text box
-        // Add your text box logic here
         break;
       default:
         break;
@@ -580,26 +576,6 @@ const EditorPage = () => {
               }
               options={dropdownOptions}
               onSelect={handleDropdownSelect}
-              align="center"
-              className="w-48"
-            />
-          </div>
-
-          {/* Font Dropdown */}
-          <div className="relative">
-            <DropDownDemo
-              trigger={
-                <button className="flex flex-col items-center p-2 justify-center hover:bg-gray-200 hover:scale-105 transition-all duration-300 ease-in-out">
-                  <img
-                    src="/font.png"
-                    alt="Font"
-                    className="w-8 h-8 mb-2 transition-all duration-300 ease-in-out hover:scale-110"
-                  />
-                  <span className="font-semibold text-xs">Font</span>
-                </button>
-              }
-              options={fontOptions}
-              onSelect={handleFontChange}
               align="center"
               className="w-48"
             />
