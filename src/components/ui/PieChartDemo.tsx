@@ -80,7 +80,7 @@ const PieChartDemo: React.FC<PieChartDemoProps> = ({
   const chartContainerWidth = containerSize.width ? `${containerSize.width / 5}px` : "250px";
 
   return (
-    <Card className="flex flex-col border-0 shadow-none">
+    <Card className="flex flex-col border-0 shadow-none bg-transparent">
       <CardHeader className={`items-center pb-0 ${spaceY} ${gap} ${padding}`}>
         {/* Apply headingSize directly as inline style and use the title prop */}
         <CardTitle className="font-bold" style={{ fontSize: headingSize }}>{title}</CardTitle>
