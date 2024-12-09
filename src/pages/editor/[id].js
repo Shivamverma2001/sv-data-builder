@@ -7,6 +7,8 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTrashAlt } from '@fortawesome/free-solid-svg-icons';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { StrictMode } from 'react';
+import DraggableTextBox from '@/components/DraggableTextBox';
+
 import { 
   Dialog,
   DialogContent,
@@ -15,6 +17,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog"; // Add these imports
 import DropDownDemo from "../../components/ui/DropDownDemo";
+
 
 // Create a memoized slide item component
 const SlideItem = React.memo(({ slide, isSelected, onSelect, newSlideSelections }) => {
@@ -147,8 +150,16 @@ const EditorPage = () => {
   const { selectedItems } = router.query;
   const selectedItemsArray = Array.isArray(selectedItems) ? selectedItems : selectedItems?.split(",") || [];
   const [globalFont, setGlobalFont] = useState("Raleway");
+  const [textBoxes, setTextBoxes] = useState({});
 
+  const handleDeleteTextBox = (slideId, textBoxId) => {
+    setTextBoxes(prev => ({
+      ...prev,
+      [slideId]: (prev[slideId] || []).filter(box => box.id !== textBoxId)
+    }));
+  };
   // List of slides with different elements including widgets
+  
   const slides = [
     {
       id: 1,
@@ -497,7 +508,6 @@ const EditorPage = () => {
   // Add handler for dropdown selections
   const handleDropdownSelect = (value) => {
     const [type, val] = value.split(':');
-    console.log("Type:", type, "Value:", val);
     
     switch(type) {
       case 'font':
@@ -587,9 +597,19 @@ const EditorPage = () => {
           console.log("Current Slides:", currentSlides);
         }
         break;
-      case 'textbox':
-        // Handle adding text box
-        break;
+        case 'textbox':
+          if (currentSlide) {
+            const newTextBox = {
+              id: `textbox-${Date.now()}`,
+              text: 'Enter text here'
+            };
+            
+            setTextBoxes(prev => ({
+              ...prev,
+              [currentSlide.id]: [...(prev[currentSlide.id] || []), newTextBox]
+            }));
+          }
+          break;
       default:
         break;
     }
@@ -789,6 +809,14 @@ const EditorPage = () => {
                         return <p key={element.id}>{element.title}</p>; 
                       }
                     })}
+                    {textBoxes[currentSlide.id]?.map((textBox) => (
+          <DraggableTextBox
+            key={textBox.id}
+            id={textBox.id}
+            initialText={textBox.text}
+            onDelete={(id) => handleDeleteTextBox(currentSlide.id, id)}
+          />
+        ))}
                   </div>
                 ))
               : <div className="flex items-center justify-center h-full">
