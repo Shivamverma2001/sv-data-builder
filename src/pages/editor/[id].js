@@ -259,7 +259,6 @@ const EditorPage = () => {
   // Memoize available slides
   const availableSlides = React.useMemo(() => 
     slides.filter(slide => 
-      slide.id !== 1 && 
       !currentSlides.some(currentSlide => currentSlide.filterKey === slide.filterKey)
     ),
     [slides, currentSlides]
@@ -279,7 +278,6 @@ const EditorPage = () => {
     const newSlides = slides
       .filter(slide => 
         newSlideSelections.includes(slide.filterKey) && 
-        slide.id !== 1 &&
         !currentSlides.some(currentSlide => currentSlide.filterKey === slide.filterKey)
       )
       .map(slide => ({
@@ -289,8 +287,17 @@ const EditorPage = () => {
           elements: layout.elements.map(element => ({ ...element }))
         }))
       }));
-    
-    setCurrentSlides(prevSlides => [...prevSlides, ...newSlides]);
+
+    // Sort the new slides to ensure Cover Slide (id: 1) comes first
+    setCurrentSlides(prevSlides => {
+      const updatedSlides = [...prevSlides, ...newSlides];
+      // Sort the slides so that Cover Slide (id: 1) always comes first
+      return updatedSlides.sort((a, b) => {
+        if (a.id === 1) return -1; // Cover Slide moves to the beginning
+        if (b.id === 1) return 1;  // Cover Slide moves to the beginning
+        return 0;                  // Keep other slides in their current order
+      });
+    });
     
     const newLayoutsEntries = newSlides.map(slide => [
       slide.id,
