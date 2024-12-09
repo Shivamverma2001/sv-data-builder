@@ -1,13 +1,15 @@
 import React, { useEffect, useRef, useState } from "react";
 import { PortfolioAllocationHorizontalLayout, PortfolioAllocationVerticalLayout } from "@/layouts/PortfolioAllocationLayouts";
 interface PortfolioAllocationProps {
-  layout: string;
+  layout: 'horizontal' | 'vertical';
   backgroundColor?: string;
+  backgroundImage?: string;
 }
 
 const PortfolioAllocation: React.FC<PortfolioAllocationProps> = ({
   layout,
-  backgroundColor
+  backgroundColor,
+  backgroundImage
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerSize, setContainerSize] = useState<{ width: number; height: number }>({
@@ -15,6 +17,28 @@ const PortfolioAllocation: React.FC<PortfolioAllocationProps> = ({
     height: 0,
   });
 
+  const backgroundStyle = React.useMemo(() => {
+    if (backgroundColor) {
+      return {
+        backgroundColor,
+        backgroundImage: 'none',
+      };
+    }
+    if (backgroundImage) {
+      return {
+        backgroundImage: `url(${backgroundImage})`,
+        backgroundColor: 'transparent',
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat',
+        backgroundBlendMode: 'overlay',
+      };
+    }
+    return {
+      backgroundColor: 'white',
+      backgroundImage: 'none',
+    };
+  }, [backgroundColor, backgroundImage]);
 
   // Update container size dynamically
   const updateContainerSize = () => {
@@ -34,7 +58,7 @@ const PortfolioAllocation: React.FC<PortfolioAllocationProps> = ({
   }, []);
 
   const renderLayout = () => {
-    const layouts = {
+    const layouts: Record<'horizontal' | 'vertical', JSX.Element> = {
       horizontal: (
         <PortfolioAllocationHorizontalLayout containerSize={containerSize} />
       ),
@@ -48,12 +72,12 @@ const PortfolioAllocation: React.FC<PortfolioAllocationProps> = ({
 
   return (
     <div
-  ref={containerRef}
-  className="h-full w-full relative"
-  style={{ backgroundColor }}
->
-    {renderLayout()}
-</div>
+      ref={containerRef}
+      className="h-full w-full relative"
+      style={backgroundStyle}
+    >
+        {renderLayout()}
+    </div>
   );
 };
 

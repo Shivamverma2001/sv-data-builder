@@ -268,6 +268,7 @@ const EditorPage = () => {
         return <PortfolioAllocation 
           layout={renderLayout}
           backgroundColor={currentLayoutObj?.backgroundColor}
+          backgroundImage={currentLayoutObj?.backgroundImage}
         />;
       case "coverSlide":
         return <CoverSlide 
@@ -279,6 +280,7 @@ const EditorPage = () => {
         return <PerformancePreview 
           layout={renderLayout}
           backgroundColor={currentLayoutObj?.backgroundColor}
+          backgroundImage={currentLayoutObj?.backgroundImage}
         />;
       default:
         return null;
@@ -469,9 +471,11 @@ const EditorPage = () => {
     {
       category: "Background Image",
       items: [
-        { label: "Image 1", value: "bgimage:/bg1.jpg", preview: "/bg1.jpg" },
-        { label: "Image 2", value: "bgimage:/bg2.jpg", preview: "/bg2.jpg" },
-        { label: "Image 3", value: "bgimage:/bg3.jpg", preview: "/bg3.jpg" },
+        { label: "Image 1", value: "bgimage:/coverImage1.png", preview: "/coverImage1.png" },
+        { label: "Image 2", value: "bgimage:/coverImage2.png", preview: "/coverImage2.png" },
+        { label: "Image 3", value: "bgimage:/coverImage2.png", preview: "/coverImage3.png" },
+        { label: "Cover 4", value: "bgimage:/coverImage4.webp", preview: "/coverImage4.webp" },
+        { label: "Cover 5", value: "bgimage:/coverImage5.webp", preview: "/coverImage5.webp" },
       ]
     },
     {
@@ -500,36 +504,58 @@ const EditorPage = () => {
         setGlobalFont(val);
         break;
       case 'bgcolor':
-        // Remove the 'bgcolor:' prefix to get just the color value
-        const color = val.replace('bgcolor:', '');
-        console.log("Updating background color globally to:", color);
-        
-        // Update all slides with the new background color
+        // When setting background color, clear background image
         setCurrentSlides(prevSlides => 
           prevSlides.map(slide => ({
             ...slide,
             layouts: slide.layouts.map(layout => ({
               ...layout,
-              backgroundColor: color
+              backgroundColor: val,
+              backgroundImage: undefined // Clear background image
             }))
           }))
         );
 
-        // Also update currentSlide if one is selected
         if (currentSlide) {
           setCurrentSlide(prevSlide => ({
             ...prevSlide,
             layouts: prevSlide.layouts.map(layout => ({
               ...layout,
-              backgroundColor: color
+              backgroundColor: val,
+              backgroundImage: undefined // Clear background image
             }))
           }));
         }
-        console.log("Current Slide:", currentSlide);
         break;
       case 'bgimage':
-        if (currentSlide && currentSlide.id === 1) {
-          // Add your background image change logic here
+        // When setting background image, clear background color
+        const newBackgroundImage = val.startsWith('/') ? val : `/${val}`;
+        
+        setCurrentSlides(prevSlides => 
+          prevSlides.map(slide => {
+            if (slide.filterKey !== 'coverSlide') {
+              return {
+                ...slide,
+                layouts: slide.layouts.map(layout => ({
+                  ...layout,
+                  backgroundImage: newBackgroundImage,
+                  backgroundColor: undefined // Clear background color
+                }))
+              };
+            }
+            return slide;
+          })
+        );
+
+        if (currentSlide && currentSlide.filterKey !== 'coverSlide') {
+          setCurrentSlide(prevSlide => ({
+            ...prevSlide,
+            layouts: prevSlide.layouts.map(layout => ({
+              ...layout,
+              backgroundImage: newBackgroundImage,
+              backgroundColor: undefined // Clear background color
+            }))
+          }));
         }
         break;
       case 'coverimage':

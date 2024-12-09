@@ -3,11 +3,13 @@ import { PerformancePreviewHorizontalLayout, PerformancePreviewVerticalLayout, P
 interface PerformancePreviewProps {
   layout: "horizontal" | "vertical" | "horizontalReverse" | "verticalReverse";
   backgroundColor?: string;
+  backgroundImage?: string;
 }
 
 const PerformancePreview: React.FC<PerformancePreviewProps> = ({
   layout,
-  backgroundColor
+  backgroundColor,
+  backgroundImage
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerSize, setContainerSize] = useState<{ width: number; height: number }>({
@@ -34,7 +36,7 @@ const PerformancePreview: React.FC<PerformancePreviewProps> = ({
   }, []);
 
   const renderLayout = () => {
-    const layouts = {
+    const layouts: Record<PerformancePreviewProps['layout'], JSX.Element> = {
       horizontal: (
         <PerformancePreviewHorizontalLayout containerSize={containerSize} />
       ),
@@ -52,13 +54,36 @@ const PerformancePreview: React.FC<PerformancePreviewProps> = ({
     return layouts[layout] || null;
   };
 
+  const backgroundStyle = React.useMemo(() => {
+    if (backgroundColor) {
+      return {
+        backgroundColor,
+        backgroundImage: 'none',
+      };
+    }
+    if (backgroundImage) {
+      return {
+        backgroundImage: `url(${backgroundImage})`,
+        backgroundColor: 'transparent',
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat',
+        backgroundBlendMode: 'overlay',
+      };
+    }
+    return {
+      backgroundColor: 'white',
+      backgroundImage: 'none',
+    };
+  }, [backgroundColor, backgroundImage]);
+
   return (
     <div
       ref={containerRef}
       className="h-full w-full relative"
-      style={{ backgroundColor }}
+      style={backgroundStyle}
     >
-      {renderLayout()}
+        {renderLayout()}
     </div>
   );
 };
