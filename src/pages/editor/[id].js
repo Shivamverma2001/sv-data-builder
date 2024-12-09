@@ -14,6 +14,7 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog"; // Add these imports
+import DropDownDemo from "../../components/ui/DropDownDemo";
 
 // Create a memoized slide item component
 const SlideItem = React.memo(({ slide, isSelected, onSelect, newSlideSelections }) => {
@@ -256,14 +257,22 @@ const EditorPage = () => {
 
   // Function to render widgets dynamically based on layout
   const renderWidget = (widget, renderLayout) => {
+    console.log("Render Layout:", renderLayout);
+    console.log("Widget:", widget);
+    
+    // Find the current layout object from currentSlide
+    const currentLayoutObj = currentSlide?.layouts.find(l => l.layout === renderLayout);
+    
     switch (widget.widgetType) {
       case "portfolioAllocation":
         return <PortfolioAllocation layout={renderLayout} />;
       case "coverSlide":
-        return <CoverSlide backgroundImage={renderLayout.backgroundImage} layout={renderLayout} />;
+        return <CoverSlide 
+          backgroundImage={currentLayoutObj?.backgroundImage} 
+          layout={renderLayout} 
+        />;
       case "performancePreview":
         return <PerformancePreview layout={renderLayout} />;
-      // Add more widget types as needed
       default:
         return null;
     }
@@ -419,6 +428,128 @@ const EditorPage = () => {
     </div>
   );
 
+  // Update fontOptions to match the new structure
+  const fontOptions = [
+    {
+      category: "Fonts",
+      items: [
+        { label: "Arial", value: "Arial" },
+        { label: "Times New Roman", value: "Times New Roman" },
+        { label: "Raleway", value: "Raleway" },
+      ]
+    }
+  ];
+
+  // Add these options arrays
+  const dropdownOptions = [
+    {
+      category: "Font",
+      items: [
+        { label: "Arial", value: "Arial" },
+        { label: "Times New Roman", value: "Times New Roman" },
+        { label: "Raleway", value: "Raleway" },
+      ]
+    },
+    {
+      category: "Background Color",
+      items: [
+        { label: "White", value: "bgcolor:#ffffff", preview: "#ffffff" },
+        { label: "Light Gray", value: "bgcolor:#f5f5f5", preview: "#f5f5f5" },
+        { label: "Light Blue", value: "bgcolor:#e3f2fd", preview: "#e3f2fd" },
+      ]
+    },
+    {
+      category: "Background Image",
+      items: [
+        { label: "Image 1", value: "bgimage:/bg1.jpg", preview: "/bg1.jpg" },
+        { label: "Image 2", value: "bgimage:/bg2.jpg", preview: "/bg2.jpg" },
+        { label: "Image 3", value: "bgimage:/bg3.jpg", preview: "/bg3.jpg" },
+      ]
+    },
+    {
+      category: "Cover Image",
+      items: [
+        { label: "Cover 1", value: "coverimage:/coverImage1.png", preview: "/coverImage1.png" },
+        { label: "Cover 2", value: "coverimage:/coverImage2.png", preview: "/coverImage2.png" },
+        { label: "Cover 3", value: "coverimage:/coverImage3.png", preview: "/coverImage3.png" },
+      ]
+    },
+    {
+      category: "Text Box",
+      items: [
+        { label: "Add Text Box", value: "textbox:add", preview: "/textbox-icon.png" }
+      ]
+    }
+  ];
+
+  // Add handler for dropdown selections
+  const handleDropdownSelect = (value) => {
+    const [type, val] = value.split(':');
+    console.log("Type:", type, "Value:", val);
+    
+    
+    switch(type) {
+      case 'font':
+        setGlobalFont(val);
+        break;
+      case 'bgcolor':
+        // Handle background color change
+        if (currentSlide) {
+          // Add your background color change logic here
+        }
+        break;
+      case 'bgimage':
+        // Handle background image change (only for first slide)
+        if (currentSlide && currentSlide.id === 1) {
+          // Add your background image change logic here
+        }
+        break;
+      case 'coverimage':
+        // Handle cover image change (only for cover slide)
+        if (currentSlide && currentSlide.filterKey === 'coverSlide') {
+          console.log("Updating cover image to:", val);
+          
+          // Create new layouts with updated background image
+          const updatedLayouts = currentSlide.layouts.map(layout => ({
+            ...layout,
+            backgroundImage: val
+          }));
+          console.log("Updated Layouts:", updatedLayouts);
+          
+
+          // Create new slide with updated layouts
+          const updatedSlide = {
+            ...currentSlide,
+            layouts: updatedLayouts
+          };
+          console.log("Updated Slide:", updatedSlide);
+
+          // Update both states at once
+          setCurrentSlide(updatedSlide);
+          setCurrentSlides(prevSlides => 
+            prevSlides.map(slide => 
+              slide.filterKey === 'coverSlide' ? updatedSlide : slide
+            )
+          );
+          console.log("Current Slides:", currentSlides);
+        }
+        break;
+      case 'textbox':
+        // Handle adding text box
+        // Add your text box logic here
+        break;
+      default:
+        break;
+    }
+  };
+
+  // Add this useEffect to handle state updates
+  useEffect(() => {
+    if (currentSlide && currentSlides.length > 0) {
+      localStorage.setItem('currentSlides', JSON.stringify(currentSlides));
+    }
+  }, [currentSlide, currentSlides]);
+
   return (
     <div className="h-screen w-full flex flex-col" style={{ fontFamily: globalFont }}>
       {/* Toolbar */}
@@ -434,14 +565,45 @@ const EditorPage = () => {
 
         {/* Second Div for Buttons */}
         <div className="flex items-center justify-center space-x-4 w-[50%]">
-          <button className="flex flex-col items-center p-2 justify-center hover:bg-gray-200 hover:scale-105 transition-all duration-300 ease-in-out" onClick={() => handleFontChange("Times New Roman")}>
-            <img
-              src="/template.png"
-              alt="Tool Icon"
-              className="w-8 h-8 mb-2 transition-all duration-300 ease-in-out hover:scale-110"
+          {/* Template Button */}
+          <div className="relative">
+            <DropDownDemo
+              trigger={
+                <button className="flex flex-col items-center p-2 justify-center hover:bg-gray-200 hover:scale-105 transition-all duration-300 ease-in-out">
+                  <img
+                    src="/template.png"
+                    alt="Template"
+                    className="w-8 h-8 mb-2 transition-all duration-300 ease-in-out hover:scale-110"
+                  />
+                  <span className="font-semibold text-xs">Template</span>
+                </button>
+              }
+              options={dropdownOptions}
+              onSelect={handleDropdownSelect}
+              align="center"
+              className="w-48"
             />
-            <span className="font-semibold text-xs">Template</span>
-          </button>
+          </div>
+
+          {/* Font Dropdown */}
+          <div className="relative">
+            <DropDownDemo
+              trigger={
+                <button className="flex flex-col items-center p-2 justify-center hover:bg-gray-200 hover:scale-105 transition-all duration-300 ease-in-out">
+                  <img
+                    src="/font.png"
+                    alt="Font"
+                    className="w-8 h-8 mb-2 transition-all duration-300 ease-in-out hover:scale-110"
+                  />
+                  <span className="font-semibold text-xs">Font</span>
+                </button>
+              }
+              options={fontOptions}
+              onSelect={handleFontChange}
+              align="center"
+              className="w-48"
+            />
+          </div>
         </div>
 
         {/* Third Div for Additional Buttons (Optional) */}
