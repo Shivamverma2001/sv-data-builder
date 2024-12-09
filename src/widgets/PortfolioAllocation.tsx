@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
 import { PortfolioAllocationHorizontalLayout, PortfolioAllocationVerticalLayout } from "@/layouts/PortfolioAllocationLayouts";
 interface PortfolioAllocationProps {
-  layout: "horizontal" | "vertical";
+  layout: string;
+  backgroundColor?: string;
 }
 
 const PortfolioAllocation: React.FC<PortfolioAllocationProps> = ({
   layout,
+  backgroundColor
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerSize, setContainerSize] = useState<{ width: number; height: number }>({
@@ -48,6 +50,7 @@ const PortfolioAllocation: React.FC<PortfolioAllocationProps> = ({
     <div
   ref={containerRef}
   className="h-full w-full relative"
+  style={{ backgroundColor }}
 >
     {renderLayout()}
 </div>

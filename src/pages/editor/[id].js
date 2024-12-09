@@ -265,14 +265,21 @@ const EditorPage = () => {
     
     switch (widget.widgetType) {
       case "portfolioAllocation":
-        return <PortfolioAllocation layout={renderLayout} />;
+        return <PortfolioAllocation 
+          layout={renderLayout}
+          backgroundColor={currentLayoutObj?.backgroundColor}
+        />;
       case "coverSlide":
         return <CoverSlide 
-          backgroundImage={currentLayoutObj?.backgroundImage} 
+          backgroundImage={currentLayoutObj?.backgroundImage}
+          backgroundColor={currentLayoutObj?.backgroundColor}
           layout={renderLayout} 
         />;
       case "performancePreview":
-        return <PerformancePreview layout={renderLayout} />;
+        return <PerformancePreview 
+          layout={renderLayout}
+          backgroundColor={currentLayoutObj?.backgroundColor}
+        />;
       default:
         return null;
     }
@@ -493,9 +500,32 @@ const EditorPage = () => {
         setGlobalFont(val);
         break;
       case 'bgcolor':
+        // Remove the 'bgcolor:' prefix to get just the color value
+        const color = val.replace('bgcolor:', '');
+        console.log("Updating background color globally to:", color);
+        
+        // Update all slides with the new background color
+        setCurrentSlides(prevSlides => 
+          prevSlides.map(slide => ({
+            ...slide,
+            layouts: slide.layouts.map(layout => ({
+              ...layout,
+              backgroundColor: color
+            }))
+          }))
+        );
+
+        // Also update currentSlide if one is selected
         if (currentSlide) {
-          // Add your background color change logic here
+          setCurrentSlide(prevSlide => ({
+            ...prevSlide,
+            layouts: prevSlide.layouts.map(layout => ({
+              ...layout,
+              backgroundColor: color
+            }))
+          }));
         }
+        console.log("Current Slide:", currentSlide);
         break;
       case 'bgimage':
         if (currentSlide && currentSlide.id === 1) {

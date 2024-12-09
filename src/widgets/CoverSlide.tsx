@@ -3,11 +3,13 @@ import { LayoutHorizontal, LayoutVertical, LayoutReverseHorizontal } from "../la
 
 interface CoverSlideProps {
   backgroundImage?: string;
+  backgroundColor?: string;
   layout: "horizontal" | "vertical" | "horizontalReverse";
 }
 
 const CoverSlide: React.FC<CoverSlideProps> = ({
   backgroundImage = "/coverImage1.png",
+  backgroundColor,
   layout,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -55,10 +57,11 @@ const CoverSlide: React.FC<CoverSlideProps> = ({
       ref={containerRef}
       className="h-full w-full bg-cover bg-center"
       style={{
-        backgroundImage: `url(${backgroundImage})`,
-        backgroundSize: 'cover', // Ensures the full image is shown
-        backgroundRepeat: 'no-repeat', // Prevents the image from repeating if it's smaller than the div
-        backgroundPosition: 'center', // Centers the image within the div
+        backgroundImage: backgroundImage ? `url(${backgroundImage})` : undefined,
+        backgroundColor: backgroundColor,
+        backgroundSize: 'cover',
+        backgroundRepeat: 'no-repeat',
+        backgroundPosition: 'center',
       }}
     >
       {renderLayout()}

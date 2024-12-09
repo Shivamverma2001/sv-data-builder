@@ -2,10 +2,12 @@ import React, { useEffect, useRef, useState } from "react";
 import { PerformancePreviewHorizontalLayout, PerformancePreviewVerticalLayout, PerformancePreviewHorizontalReverseLayout, PerformancePreviewVerticalReverseLayout } from '../layouts/PerformancePreviewLayout';
 interface PerformancePreviewProps {
   layout: "horizontal" | "vertical" | "horizontalReverse" | "verticalReverse";
+  backgroundColor?: string;
 }
 
 const PerformancePreview: React.FC<PerformancePreviewProps> = ({
   layout,
+  backgroundColor
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerSize, setContainerSize] = useState<{ width: number; height: number }>({
@@ -54,6 +56,7 @@ const PerformancePreview: React.FC<PerformancePreviewProps> = ({
     <div
       ref={containerRef}
       className="h-full w-full relative"
+      style={{ backgroundColor }}
     >
       {renderLayout()}
     </div>
