@@ -293,6 +293,12 @@ const EditorPage = () => {
           backgroundColor={currentLayoutObj?.backgroundColor}
           backgroundImage={currentLayoutObj?.backgroundImage}
         />;
+        case 'highlight':
+    if (val === 'start') {
+      setIsHighlighting(true);
+      document.body.style.cursor = 'text';
+    }
+    break;
       default:
         return null;
     }
@@ -498,9 +504,10 @@ const EditorPage = () => {
       ]
     },
     {
-      category: "Text Box",
+      category: "Text Tools",
       items: [
-        { label: "Add Text Box", value: "textbox:add", preview: "/textbox-icon.png" }
+        { label: "Add Text Box", value: "textbox:add", preview: "/textbox-icon.png" },
+        { label: "Highlight Text", value: "highlight:start", preview: "/highlight-icon.png" }
       ]
     }
   ];
@@ -610,6 +617,12 @@ const EditorPage = () => {
             }));
           }
           break;
+      case 'highlight':
+        if (val === 'start') {
+          setIsHighlighting(true);
+          document.body.style.cursor = 'text';
+        }
+        break;
       default:
         break;
     }
@@ -621,6 +634,87 @@ const EditorPage = () => {
       localStorage.setItem('currentSlides', JSON.stringify(currentSlides));
     }
   }, [currentSlide, currentSlides]);
+
+  const [isHighlighting, setIsHighlighting] = useState(false);
+  const [highlights, setHighlights] = useState({});
+
+  useEffect(() => {
+    if (!isHighlighting) return;
+
+    const handleMouseUp = () => {
+      const selection = window.getSelection();
+      if (!selection || selection.isCollapsed) return;
+
+      const range = selection.getRangeAt(0);
+      const text = selection.toString();
+      
+      if (text.trim()) {
+        const comment = prompt('Add a comment for this highlight:');
+        if (comment) {
+          const highlightId = Date.now().toString();
+          const highlightedContent = document.createElement('span');
+          highlightedContent.dataset.highlightId = highlightId;
+          highlightedContent.className = 'highlighted-text';
+          highlightedContent.style.backgroundColor = '#ffeb3b50';
+          highlightedContent.style.padding = '0 2px';
+          highlightedContent.style.borderRadius = '2px';
+          highlightedContent.style.cursor = 'pointer';
+          
+          highlightedContent.addEventListener('mouseenter', () => {
+            const tooltip = document.createElement('div');
+            const tooltipId = `tooltip-${Date.now()}`;
+            tooltip.id = tooltipId;
+            tooltip.className = 'highlight-tooltip';
+            tooltip.textContent = comment;
+            tooltip.style.position = 'absolute';
+            tooltip.style.backgroundColor = 'white';
+            tooltip.style.padding = '8px';
+            tooltip.style.borderRadius = '4px';
+            tooltip.style.boxShadow = '0 2px 4px rgba(0,0,0,0.1)';
+            tooltip.style.zIndex = '1000';
+            
+            const rect = highlightedContent.getBoundingClientRect();
+            tooltip.style.left = `${rect.left}px`;
+            tooltip.style.top = `${rect.bottom + 8}px`;
+            
+            document.body.appendChild(tooltip);
+            highlightedContent.dataset.tooltipId = tooltipId;
+          });
+
+          highlightedContent.addEventListener('mouseleave', () => {
+            const tooltipId = highlightedContent.dataset.tooltipId;
+            if (tooltipId) {
+              const tooltip = document.getElementById(tooltipId);
+              if (tooltip) {
+                tooltip.remove();
+              }
+            }
+          });
+
+          try {
+            range.surroundContents(highlightedContent);
+            setHighlights(prev => ({
+              ...prev,
+              [highlightId]: {
+                text,
+                comment,
+                color: '#ffeb3b50'
+              }
+            }));
+          } catch (error) {
+            console.error('Failed to highlight text:', error);
+          }
+        }
+      }
+
+      setIsHighlighting(false);
+      document.body.style.cursor = 'default';
+      selection.removeAllRanges();
+    };
+
+    document.addEventListener('mouseup', handleMouseUp);
+    return () => document.removeEventListener('mouseup', handleMouseUp);
+  }, [isHighlighting]);
 
   return (
     <div className="h-screen w-full flex flex-col" style={{ fontFamily: globalFont }}>
@@ -797,7 +891,7 @@ const EditorPage = () => {
               ? currentSlide.layouts
                 .filter((layoutObj) => layoutObj.layout === slideLayouts[currentSlide.id])
                 .map((layoutObj) => (
-                  <div key={layoutObj.layout} className="w-full h-full rounded-lg">
+                  <div key={layoutObj.layout} className="w-full h-full rounded-lg" style={{ userSelect: 'text' }}>
                     {layoutObj.elements.map((element) => {
                       if (element.type === "widget") {
                         return (

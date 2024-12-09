@@ -87,3 +87,33 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+.highlight-tooltip {
+  position: absolute;
+  background-color: white;
+  padding: 8px 12px;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  font-size: 14px;
+  max-width: 200px;
+  word-wrap: break-word;
+  z-index: 1000;
+  border: 1px solid #e2e8f0;
+  animation: fadeIn 0.2s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.highlighted-text {
+  position: relative;
+  display: inline-block;
+}
