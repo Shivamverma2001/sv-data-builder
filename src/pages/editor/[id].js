@@ -660,12 +660,35 @@ const EditorPage = () => {
           highlightedContent.style.borderRadius = '2px';
           highlightedContent.style.cursor = 'pointer';
           
+          // Add right-click handler to remove highlight
+          highlightedContent.addEventListener('contextmenu', (e) => {
+            e.preventDefault(); // Prevent default context menu
+            if (confirm('Remove this highlight?')) {
+              const parent = highlightedContent.parentNode;
+              while (highlightedContent.firstChild) {
+                parent.insertBefore(highlightedContent.firstChild, highlightedContent);
+              }
+              parent.removeChild(highlightedContent);
+              
+              // Remove from highlights state
+              setHighlights(prev => {
+                const newHighlights = { ...prev };
+                delete newHighlights[highlightId];
+                return newHighlights;
+              });
+            }
+          });
+          
+          // Add hover functionality for tooltip
           highlightedContent.addEventListener('mouseenter', () => {
             const tooltip = document.createElement('div');
             const tooltipId = `tooltip-${Date.now()}`;
             tooltip.id = tooltipId;
             tooltip.className = 'highlight-tooltip';
-            tooltip.textContent = comment;
+            tooltip.innerHTML = `
+              <p>${comment}</p>
+              <p class="text-xs text-gray-500 mt-1">Right-click to remove highlight</p>
+            `;
             tooltip.style.position = 'absolute';
             tooltip.style.backgroundColor = 'white';
             tooltip.style.padding = '8px';
