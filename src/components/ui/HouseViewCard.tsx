@@ -100,7 +100,7 @@ const HouseViewCard = ({
   }
 
   return (
-    <Card className="flex flex-col border-0 p-1 shadow-none">
+    <Card className="flex flex-col border-0 p-1 shadow-none bg-transparent">
       <CardContent className="flex-1 pb-0 p-1">
         <ChartContainer
           config={chartConfig}
@@ -109,12 +109,14 @@ const HouseViewCard = ({
           <PieChart>
             <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
             <Pie
+             
               data={chartData}
               dataKey="visitors"
               nameKey="browser"
               innerRadius={innerRadius}
               outerRadius={outerRadius}
               strokeWidth={5}
+            
             />
           </PieChart>
         </ChartContainer>

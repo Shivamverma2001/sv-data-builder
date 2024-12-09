@@ -108,7 +108,7 @@ const AreaChartDemo: React.FC<AreaChartDemoProps> = ({ containerSize = { width: 
 
   return (
     <Card
-      className={`${padding} ${margin} ${cardWidth} ${cardHeight} border-none shadow-none`}
+      className={`${padding} ${margin} ${cardWidth} ${cardHeight} bg-transparent border-none shadow-none`}
       style={{
         fontSize,
         marginBottom,

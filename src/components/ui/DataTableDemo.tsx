@@ -227,7 +227,7 @@ const DataTableDemo: React.FC<DataTableProps> = ({ containerSize }) => {
         />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" className={`ml-auto p-0 ${rowHeight}`} style={{lineHeight: lineHeight, fontSize: fontSize}}>
+            <Button variant="outline" className={`ml-auto p-0 ${rowHeight} bg-transparent`} style={{lineHeight: lineHeight, fontSize: fontSize}}>
               Columns <ChevronDown />
             </Button>
           </DropdownMenuTrigger>
