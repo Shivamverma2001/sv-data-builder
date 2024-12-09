@@ -16,29 +16,74 @@ import {
 } from "@/components/ui/dialog"; // Add these imports
 
 // Create a memoized slide item component
-const SlideItem = React.memo(({ slide, isSelected, onSelect }) => (
-  <li className="flex items-center space-x-2">
-    <div className="relative flex items-center">
-      <input
-        type="checkbox"
-        id={`new-${slide.filterKey}`}
-        checked={isSelected}
-        onChange={() => onSelect(slide.filterKey)}
-        className="peer h-5 w-5 text-blue-600 border-gray-300 rounded 
-          focus:ring-blue-500 transition-all duration-200 ease-in-out
-          cursor-pointer"
-      />
-      <label 
-        htmlFor={`new-${slide.filterKey}`} 
-        className="ml-2 text-xl font-medium text-gray-700 cursor-pointer 
-          select-none transition-colors duration-200 ease-in-out 
-          hover:text-gray-900 peer-checked:text-blue-600"
-      >
-        {slide.title}
-      </label>
-    </div>
-  </li>
-));
+const SlideItem = React.memo(({ slide, isSelected, onSelect, newSlideSelections }) => {
+  const blankSlideCount = slide.filterKey === 'blankSlide' 
+    ? newSlideSelections.filter(key => key === 'blankSlide').length 
+    : 0;
+
+  const handleIncrement = (e) => {
+    e.stopPropagation();
+    onSelect('blankSlide', 'increment');
+  };
+
+  const handleDecrement = (e) => {
+    e.stopPropagation();
+    onSelect('blankSlide', 'decrement');
+  };
+
+  return (
+    <li className="flex items-center space-x-2">
+      <div className="relative flex items-center">
+        {slide.filterKey === 'blankSlide' ? (
+          <div className="flex items-center space-x-4 px-4 py-2 bg-blue-50 rounded-md">
+            <span className="text-gray-700">Blank Slide</span>
+            <div className="flex items-center space-x-2">
+              <button
+                onClick={handleDecrement}
+                disabled={blankSlideCount <= 0}
+                className={`w-8 h-8 rounded-full flex items-center justify-center
+                  ${blankSlideCount <= 0 
+                    ? 'bg-gray-200 text-gray-400 cursor-not-allowed' 
+                    : 'bg-blue-100 text-blue-600 hover:bg-blue-200'
+                  }`}
+              >
+                -
+              </button>
+              <span className="w-8 text-center">{blankSlideCount}</span>
+              <button
+                onClick={handleIncrement}
+                className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 
+                  hover:bg-blue-200 flex items-center justify-center"
+              >
+                +
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <input
+              type="checkbox"
+              id={`new-${slide.filterKey}`}
+              checked={isSelected}
+              onChange={() => onSelect(slide.filterKey)}
+              className="peer h-5 w-5 text-blue-600 border-gray-300 rounded 
+                focus:ring-blue-500 transition-all duration-200 ease-in-out
+                cursor-pointer"
+            />
+            <label 
+              htmlFor={`new-${slide.filterKey}`} 
+              className="ml-2 text-xl font-medium text-gray-700 cursor-pointer 
+                select-none transition-colors duration-200 ease-in-out 
+                hover:text-gray-900 peer-checked:text-blue-600"
+            >
+              {slide.title}
+            </label>
+          </>
+        )}
+      </div>
+    </li>
+  );
+});
 
 // Create a memoized modal component
 const AddSlideModal = React.memo(({ 
@@ -62,6 +107,7 @@ const AddSlideModal = React.memo(({
               slide={slide}
               isSelected={selections.includes(slide.filterKey)}
               onSelect={onSelectionChange}
+              newSlideSelections={selections}
             />
           ))}
         </ul>
@@ -134,6 +180,19 @@ const EditorPage = () => {
         { layout: "vertical", previewImage: "/previewLayouts/PerformancePreviewLayouts/PerformancePreviewLayout2.png", elements: [{ id: "performance-review-2", type: "widget", widgetType: "performancePreview" }] },
         { layout: "horizontalReverse", previewImage: "/previewLayouts/PerformancePreviewLayouts/PerformancePreviewLayout3.png", elements: [{ id: "performance-review-3", type: "widget", widgetType: "performancePreview" }] },
         { layout: "verticalReverse", previewImage: "/previewLayouts/PerformancePreviewLayouts/PerformancePreviewLayout4.png", elements: [{ id: "performance-review-4", type: "widget", widgetType: "performancePreview" }] },
+      ],
+    },
+    {
+      id: 4,
+      title: "Blank Slide",
+      content: "Blank Slide",
+      filterKey: "blankSlide",
+      layouts: [
+        { 
+          layout: "blank", 
+          previewImage: "/previewLayouts/BlankSlideLayout.png",
+          elements: [{ id: "blank-slide", type: "widget", widgetType: "blank" }] 
+        }
       ],
     },
   ];
@@ -265,37 +324,69 @@ const EditorPage = () => {
   );
 
   // Memoize handlers
-  const handleSelectionChange = useCallback((filterKey) => {
+  const handleSelectionChange = useCallback((filterKey, action) => {
     setNewSlideSelections(prev => {
-      const isSelected = prev.includes(filterKey);
-      return isSelected 
-        ? prev.filter(key => key !== filterKey)
-        : [...prev, filterKey];
+      if (filterKey === 'blankSlide') {
+        if (action === 'increment') {
+          return [...prev, filterKey];
+        } else if (action === 'decrement') {
+          const index = prev.lastIndexOf(filterKey);
+          if (index !== -1) {
+            return [...prev.slice(0, index), ...prev.slice(index + 1)];
+          }
+        }
+        return prev;
+      } else {
+        // Handle other slides as before
+        const isSelected = prev.includes(filterKey);
+        return isSelected 
+          ? prev.filter(key => key !== filterKey)
+          : [...prev, filterKey];
+      }
     });
   }, []);
 
   const handleAddSlides = useCallback(() => {
-    const newSlides = slides
-      .filter(slide => 
-        newSlideSelections.includes(slide.filterKey) && 
-        !currentSlides.some(currentSlide => currentSlide.filterKey === slide.filterKey)
-      )
-      .map(slide => ({
-        ...slide,
-        layouts: slide.layouts.map(layout => ({
-          ...layout,
-          elements: layout.elements.map(element => ({ ...element }))
-        }))
-      }));
+    const newSlides = [];
+    
+    // Process selected slides
+    slides.forEach(slide => {
+      if (newSlideSelections.includes(slide.filterKey)) {
+        if (slide.filterKey === 'blankSlide') {
+          // Count how many times blankSlide is selected
+          const blankSlideCount = newSlideSelections.filter(key => key === 'blankSlide').length;
+          
+          // Add multiple blank slides with unique IDs
+          for (let i = 0; i < blankSlideCount; i++) {
+            const newBlankSlide = {
+              ...slide,
+              id: Math.max(...currentSlides.map(s => s.id), ...newSlides.map(s => s.id)) + 1,
+              layouts: slide.layouts.map(layout => ({
+                ...layout,
+                elements: layout.elements.map(element => ({ ...element }))
+              }))
+            };
+            newSlides.push(newBlankSlide);
+          }
+        } else if (!currentSlides.some(currentSlide => currentSlide.filterKey === slide.filterKey)) {
+          // Handle non-blank slides as before
+          newSlides.push({
+            ...slide,
+            layouts: slide.layouts.map(layout => ({
+              ...layout,
+              elements: layout.elements.map(element => ({ ...element }))
+            }))
+          });
+        }
+      }
+    });
 
-    // Sort the new slides to ensure Cover Slide (id: 1) comes first
     setCurrentSlides(prevSlides => {
       const updatedSlides = [...prevSlides, ...newSlides];
-      // Sort the slides so that Cover Slide (id: 1) always comes first
       return updatedSlides.sort((a, b) => {
-        if (a.id === 1) return -1; // Cover Slide moves to the beginning
-        if (b.id === 1) return 1;  // Cover Slide moves to the beginning
-        return 0;                  // Keep other slides in their current order
+        if (a.id === 1) return -1;
+        if (b.id === 1) return 1;
+        return 0;
       });
     });
     
@@ -303,6 +394,7 @@ const EditorPage = () => {
       slide.id,
       slide.layouts[0].layout
     ]);
+    
     setSlideLayouts(prevLayouts => ({
       ...prevLayouts,
       ...Object.fromEntries(newLayoutsEntries)
