@@ -178,7 +178,7 @@ export const PerformancePreviewHorizontalLayout = ({
                     </p>
                 </div>
             </div>
-            <div className={`${gap} w-[100%] h-[50%] flex p-2 pt-0 mt-0 ml-4`}>
+            <div className={`${gap} w-[100%] h-[50%] flex p-2 pt-0 mt-2 ml-4`}>
                 <div className="flex mb-4 w-[70%] h-full">
                     {/* Additional Pie Charts */}
                     <div>
@@ -610,7 +610,7 @@ export const PerformancePreviewHorizontalReverseLayout = ({
                     </div>
                 </div>
             </div>
-            <div className={`${gap} w-[100%] h-[50%] flex p-2 pt-0 mt-0 ml-4`}>
+            <div className={`${gap} w-[100%] h-[50%] flex p-2 pt-0 mt-2 ml-4`}>
                 <div className="flex mb-4 w-[70%] h-full">
                     {/* Additional Pie Charts */}
                     <div>
