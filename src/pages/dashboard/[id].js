@@ -191,7 +191,13 @@ const DashboardView = () => {
 
   const handleDownloadPDF = async () => {
     try {
-      const pdf = new jsPDF('l', 'mm', 'a4'); // landscape orientation
+      // Initialize PDF in landscape mode with A4 size
+      const pdf = new jsPDF({
+        orientation: 'landscape',
+        unit: 'mm',
+        format: [297, 210],  // A4 dimensions in mm
+      });
+
       const mainCanvas = document.querySelector('.slide-canvas');
       if (!mainCanvas) return;
 
@@ -204,11 +210,11 @@ const DashboardView = () => {
         setCurrentSlide(currentSlides[i]);
         
         // Wait for the slide to render
-        await new Promise(resolve => setTimeout(resolve, 500));
+        await new Promise(resolve => setTimeout(resolve, 1000));
 
         // If not the first page, add a new page
         if (i > 0) {
-          pdf.addPage();
+          pdf.addPage([297, 210], 'landscape');
         }
 
         const canvas = await html2canvas(mainCanvas, {
@@ -216,15 +222,22 @@ const DashboardView = () => {
           useCORS: true,
           logging: false,
           allowTaint: true,
-          backgroundColor: '#ffffff'
+          backgroundColor: '#ffffff',
+          width: mainCanvas.offsetWidth,
+          height: mainCanvas.offsetHeight,
         });
 
-        const imgData = canvas.toDataURL('image/jpeg', 1.0);
-        const imgProps = pdf.getImageProperties(imgData);
-        const pdfWidth = pdf.internal.pageSize.getWidth();
-        const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
-
-        pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+        // Add image to PDF with full page dimensions
+        pdf.addImage(
+          canvas.toDataURL('image/png', 1.0),
+          'PNG',
+          0,
+          0,
+          297,  // Full width of A4 landscape
+          210,  // Full height of A4 landscape
+          undefined,
+          'FAST'
+        );
       }
 
       // Restore original slide
@@ -305,10 +318,13 @@ const DashboardView = () => {
         </div>
 
         {/* Canvas */}
-        <div className="w-[calc(100%-250px)] p-4 flex items-center justify-center">
+        <div className="w-[calc(100%-250px)] h-full p-4 flex items-center justify-center">
           <div 
-            className="slide-canvas w-[95%] bg-white border h-[90%] shadow-md hover:shadow-lg transition-all duration-300 ease-in-out"
-            style={{ fontFamily: globalFont }}
+            className="slide-canvas w-full h-full bg-white border shadow-md hover:shadow-lg transition-all duration-300 ease-in-out"
+            style={{ 
+              fontFamily: globalFont,
+              aspectRatio: '16/9',  // Maintain 16:9 aspect ratio
+            }}
           >
             {currentSlide && currentSlide.layouts ? (
               currentSlide.layouts
