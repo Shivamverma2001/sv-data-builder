@@ -152,11 +152,47 @@ const EditorPage = () => {
   const [globalFont, setGlobalFont] = useState("Raleway");
   const [textBoxes, setTextBoxes] = useState({});
 
+  // Add these useEffects for loading stored data
+  useEffect(() => {
+    // Load font family from localStorage
+    const savedFont = localStorage.getItem('globalFont');
+    if (savedFont) {
+      setGlobalFont(savedFont);
+    }
+
+    // Load text boxes from localStorage
+    const savedTextBoxes = localStorage.getItem('slideTextBoxes');
+    if (savedTextBoxes) {
+      setTextBoxes(JSON.parse(savedTextBoxes));
+    }
+  }, []);
+
+  // Save font family when it changes
+  useEffect(() => {
+    localStorage.setItem('globalFont', globalFont);
+  }, [globalFont]);
+
+  // Save text boxes when they change
+  useEffect(() => {
+    localStorage.setItem('slideTextBoxes', JSON.stringify(textBoxes));
+  }, [textBoxes]);
+
   const handleDeleteTextBox = (slideId, textBoxId) => {
-    setTextBoxes(prev => ({
-      ...prev,
-      [slideId]: (prev[slideId] || []).filter(box => box.id !== textBoxId)
-    }));
+    setTextBoxes(prev => {
+      const updatedTextBoxes = { ...prev };
+      
+      // Filter out the deleted text box
+      updatedTextBoxes[slideId] = (prev[slideId] || []).filter(box => box.id !== textBoxId);
+      
+      // If the slide has no more text boxes, remove the slide entry completely
+      if (updatedTextBoxes[slideId].length === 0) {
+        delete updatedTextBoxes[slideId];
+      }
+
+      // Save to localStorage immediately
+      localStorage.setItem('slideTextBoxes', JSON.stringify(updatedTextBoxes));
+      return updatedTextBoxes;
+    });
   };
   // List of slides with different elements including widgets
   
@@ -221,8 +257,9 @@ const EditorPage = () => {
     }, {})
   );
 
-  const handleFontChange = (font) => {
-    setGlobalFont((prevFont) => (prevFont === "Raleway" ? "Arial" : "Raleway"));
+  const handleFontChange = (value) => {
+    const newFont = value.split(':')[1]; // Extract font name from "font:Arial"
+    setGlobalFont(newFont);
   };
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -608,13 +645,16 @@ const EditorPage = () => {
           if (currentSlide) {
             const newTextBox = {
               id: `textbox-${Date.now()}`,
-              text: 'Enter text here'
+              text: ''
             };
             
-            setTextBoxes(prev => ({
-              ...prev,
-              [currentSlide.id]: [...(prev[currentSlide.id] || []), newTextBox]
-            }));
+            setTextBoxes(prev => {
+              const updatedTextBoxes = {
+                ...prev,
+                [currentSlide.id]: [...(prev[currentSlide.id] || []), newTextBox]
+              };
+              return updatedTextBoxes;
+            });
           }
           break;
       case 'highlight':
@@ -805,6 +845,21 @@ const EditorPage = () => {
     return () => document.removeEventListener('mouseup', handleMouseUp);
   }, [isHighlighting, currentSlide]);
 
+  // Add a function to handle text box content changes
+  const handleTextBoxContentChange = (slideId, textBoxId, newText) => {
+    setTextBoxes(prev => {
+      const updatedTextBoxes = {
+        ...prev,
+        [slideId]: (prev[slideId] || []).map(box => 
+          box.id === textBoxId ? { ...box, text: newText } : box
+        )
+      };
+      // Save to localStorage immediately
+      localStorage.setItem('slideTextBoxes', JSON.stringify(updatedTextBoxes));
+      return updatedTextBoxes;
+    });
+  };
+
   return (
     <div className="h-screen w-full flex flex-col" style={{ fontFamily: globalFont }}>
       {/* Toolbar */}
@@ -993,13 +1048,14 @@ const EditorPage = () => {
                       }
                     })}
                     {textBoxes[currentSlide.id]?.map((textBox) => (
-          <DraggableTextBox
-            key={textBox.id}
-            id={textBox.id}
-            initialText={textBox.text}
-            onDelete={(id) => handleDeleteTextBox(currentSlide.id, id)}
-          />
-        ))}
+                      <DraggableTextBox
+                        key={textBox.id}
+                        id={textBox.id}
+                        initialText={textBox.text}
+                        onDelete={(id) => handleDeleteTextBox(currentSlide.id, id)}
+                        onTextChange={(newText) => handleTextBoxContentChange(currentSlide.id, textBox.id, newText)}
+                      />
+                    ))}
                   </div>
                 ))
               : <div className="flex items-center justify-center h-full">

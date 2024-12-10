@@ -3,13 +3,20 @@ import { Rnd } from 'react-rnd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTrashAlt } from '@fortawesome/free-solid-svg-icons';
 
-interface TextBoxProps {
+interface DraggableTextBoxProps {
   id: string;
-  onDelete?: (id: string) => void;
+  initialText: string;
+  onDelete: (id: string) => void;
+  onTextChange: (text: string) => void;
 }
 
-const DraggableTextBox: React.FC<TextBoxProps> = ({ id, onDelete }) => {
-  const [text, setText] = useState('');
+const DraggableTextBox: React.FC<DraggableTextBoxProps> = ({
+  id,
+  initialText,
+  onDelete,
+  onTextChange
+}) => {
+  const [text, setText] = useState(initialText);
   const [isEditing, setIsEditing] = useState(false);
 
   return (
@@ -38,7 +45,10 @@ const DraggableTextBox: React.FC<TextBoxProps> = ({ id, onDelete }) => {
           <textarea
             className="w-full h-full p-2 border border-blue-500 resize-none focus:outline-none bg-white"
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => {
+              setText(e.target.value);
+              onTextChange(e.target.value);
+            }}
             onBlur={() => setIsEditing(false)}
             placeholder="Enter text here"
             autoFocus
