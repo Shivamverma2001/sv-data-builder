@@ -908,7 +908,7 @@ const EditorPage = () => {
   };
 
   return (
-    <div className="h-screen w-full flex flex-col" style={{ fontFamily: globalFont }}>
+    <div className="h-screen w-full flex flex-col">
       {/* Toolbar */}
       <div className="h-[10%] w-full flex items-center border-b-2 border-gray-300 justify-between px-4" style={{ backgroundColor: "#f5f5f5" }}>
         {/* First Div for Logo */}
@@ -1075,11 +1075,13 @@ const EditorPage = () => {
         </div>
 
         {/* Canvas: Content area for the selected layout */}
-        <div className={`
-          w-[60%] border p-4 flex m-auto items-center justify-center h-[80%] rounded-lg`} 
+        <div className={`w-[60%] border p-4 flex m-auto items-center justify-center h-[80%] rounded-lg`} 
           style={{ backgroundColor: "#f5f5f5" }}
         >
-          <div className="w-[95%] bg-white border h-[90%] shadow-md hover:shadow-lg transition-all duration-300 ease-in-out">
+          <div 
+            className="w-[95%] bg-white border h-[90%] shadow-md hover:shadow-lg transition-all duration-300 ease-in-out"
+            style={{ fontFamily: globalFont }}
+          >
             {/* Only render if currentSlide is valid */}
             {currentSlide && currentSlide.layouts
               ? currentSlide.layouts

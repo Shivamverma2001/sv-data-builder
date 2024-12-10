@@ -188,7 +188,7 @@ const DashboardView = () => {
   };
 
   return (
-    <div className="h-screen w-full flex flex-col" style={{ fontFamily: globalFont }}>
+    <div className="h-screen w-full flex flex-col">
       {/* Header */}
       <div className="h-[10%] w-full flex items-center border-b-2 border-gray-300 justify-between px-4" 
         style={{ backgroundColor: "#f5f5f5" }}
@@ -252,7 +252,10 @@ const DashboardView = () => {
 
         {/* Canvas */}
         <div className="w-[calc(100%-250px)] p-4 flex items-center justify-center">
-          <div className="w-[95%] bg-white border h-[90%] shadow-md hover:shadow-lg transition-all duration-300 ease-in-out">
+          <div 
+            className="w-[95%] bg-white border h-[90%] shadow-md hover:shadow-lg transition-all duration-300 ease-in-out"
+            style={{ fontFamily: globalFont }}
+          >
             {currentSlide && currentSlide.layouts ? (
               currentSlide.layouts
                 .filter(layoutObj => layoutObj.layout === (slideLayouts[currentSlide.id] || currentSlide.layouts[0].layout))
