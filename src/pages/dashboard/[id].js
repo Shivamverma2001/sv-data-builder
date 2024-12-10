@@ -12,6 +12,7 @@ const DashboardView = () => {
   const [currentSlides, setCurrentSlides] = useState([]);
   const [textBoxes, setTextBoxes] = useState({});
   const [slideLayouts, setSlideLayouts] = useState({});
+  const [highlights, setHighlights] = useState({});
 
   // Load saved data from localStorage
   useEffect(() => {
@@ -19,6 +20,7 @@ const DashboardView = () => {
     const savedSlides = localStorage.getItem('currentSlides');
     const savedTextBoxes = localStorage.getItem('slideTextBoxes');
     const savedLayouts = localStorage.getItem('slideLayouts');
+    const savedHighlights = localStorage.getItem('slideHighlights');
 
     if (savedFont) setGlobalFont(savedFont);
     if (savedSlides) {
@@ -43,7 +45,73 @@ const DashboardView = () => {
         }
       }
     }
+    if (savedHighlights) {
+      setHighlights(JSON.parse(savedHighlights));
+    }
   }, []);
+
+  // Add useEffect to apply highlights when slide changes
+  useEffect(() => {
+    if (!currentSlide) return;
+
+    // Get highlights for current slide
+    const slideHighlights = highlights[currentSlide.id] || {};
+    
+    // Apply each highlight
+    Object.entries(slideHighlights).forEach(([highlightId, highlight]) => {
+      const textNodes = document.evaluate(
+        `//text()[contains(., '${highlight.text}')]`,
+        document.body,
+        null,
+        XPathResult.ORDERED_NODE_SNAPSHOT_TYPE,
+        null
+      );
+
+      for (let i = 0; i < textNodes.snapshotLength; i++) {
+        const textNode = textNodes.snapshotItem(i);
+        const span = document.createElement('span');
+        span.dataset.highlightId = highlightId;
+        span.className = 'highlighted-text';
+        span.style.backgroundColor = highlight.color;
+        span.style.padding = '0 2px';
+        span.style.borderRadius = '2px';
+
+        // Add hover functionality for tooltip (read-only)
+        span.addEventListener('mouseenter', () => {
+          const tooltip = document.createElement('div');
+          const tooltipId = `tooltip-${Date.now()}`;
+          tooltip.id = tooltipId;
+          tooltip.className = 'highlight-tooltip';
+          tooltip.innerHTML = `<p>${highlight.comment}</p>`;
+          tooltip.style.position = 'absolute';
+          tooltip.style.backgroundColor = 'white';
+          tooltip.style.padding = '8px';
+          tooltip.style.borderRadius = '4px';
+          tooltip.style.boxShadow = '0 2px 4px rgba(0,0,0,0.1)';
+          tooltip.style.zIndex = '1000';
+          
+          const rect = span.getBoundingClientRect();
+          tooltip.style.left = `${rect.left}px`;
+          tooltip.style.top = `${rect.bottom + 8}px`;
+          
+          document.body.appendChild(tooltip);
+          span.dataset.tooltipId = tooltipId;
+        });
+
+        span.addEventListener('mouseleave', () => {
+          const tooltipId = span.dataset.tooltipId;
+          if (tooltipId) {
+            const tooltip = document.getElementById(tooltipId);
+            if (tooltip) tooltip.remove();
+          }
+        });
+
+        const range = document.createRange();
+        range.selectNode(textNode);
+        range.surroundContents(span);
+      }
+    });
+  }, [currentSlide, highlights]);
 
   // Function to render widgets
   const renderWidget = (widget, renderLayout) => {
