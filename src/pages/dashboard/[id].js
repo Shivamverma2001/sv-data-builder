@@ -1,0 +1,179 @@
+import React, { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/router";
+import PortfolioAllocation from "../../widgets/PortfolioAllocation";
+import CoverSlide from '../../widgets/CoverSlide';
+import PerformancePreview from "../../widgets/PerformancePreview";
+import DraggableTextBox from '@/components/DraggableTextBox';
+
+const DashboardView = () => {
+  const router = useRouter();
+  const [globalFont, setGlobalFont] = useState("Raleway");
+  const [currentSlide, setCurrentSlide] = useState(null);
+  const [currentSlides, setCurrentSlides] = useState([]);
+  const [textBoxes, setTextBoxes] = useState({});
+  const [slideLayouts, setSlideLayouts] = useState({});
+
+  // Load saved data from localStorage
+  useEffect(() => {
+    const savedFont = localStorage.getItem('globalFont');
+    const savedSlides = localStorage.getItem('currentSlides');
+    const savedTextBoxes = localStorage.getItem('slideTextBoxes');
+    const savedLayouts = localStorage.getItem('slideLayouts');
+
+    if (savedFont) setGlobalFont(savedFont);
+    if (savedSlides) {
+      const parsedSlides = JSON.parse(savedSlides);
+      setCurrentSlides(parsedSlides);
+      setCurrentSlide(parsedSlides[0] || null);
+    }
+    if (savedTextBoxes) setTextBoxes(JSON.parse(savedTextBoxes));
+    if (savedLayouts) {
+      try {
+        const parsedLayouts = JSON.parse(savedLayouts);
+        setSlideLayouts(parsedLayouts);
+      } catch (error) {
+        console.error('Error parsing layouts:', error);
+        // If no saved layouts, use first layout of each slide as default
+        if (currentSlides.length > 0) {
+          const defaultLayouts = currentSlides.reduce((acc, slide) => {
+            acc[slide.id] = slide.layouts[0].layout;
+            return acc;
+          }, {});
+          setSlideLayouts(defaultLayouts);
+        }
+      }
+    }
+  }, []);
+
+  // Function to render widgets
+  const renderWidget = (widget, renderLayout) => {
+    const currentLayoutObj = currentSlide?.layouts.find(l => l.layout === renderLayout);
+    
+    switch (widget.widgetType) {
+      case "portfolioAllocation":
+        return <PortfolioAllocation 
+          layout={renderLayout}
+          backgroundColor={currentLayoutObj?.backgroundColor}
+          backgroundImage={currentLayoutObj?.backgroundImage}
+        />;
+      case "coverSlide":
+        return <CoverSlide 
+          backgroundImage={currentLayoutObj?.backgroundImage}
+          backgroundColor={currentLayoutObj?.backgroundColor}
+          layout={renderLayout} 
+        />;
+      case "performancePreview":
+        return <PerformancePreview 
+          layout={renderLayout}
+          backgroundColor={currentLayoutObj?.backgroundColor}
+          backgroundImage={currentLayoutObj?.backgroundImage}
+        />;
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <div className="h-screen w-full flex flex-col" style={{ fontFamily: globalFont }}>
+      {/* Header */}
+      <div className="h-[10%] w-full flex items-center border-b-2 border-gray-300 justify-between px-4" 
+        style={{ backgroundColor: "#f5f5f5" }}
+      >
+        <div className="w-[10%]">
+          <img src="/valuefylogo.png" alt="Logo" className="h-10" />
+        </div>
+        <button 
+          onClick={() => router.back()}
+          className="p-2 bg-white text-sm w-[90px] rounded-md font-semibold text-center shadow-md hover:bg-gray-300 hover:shadow-lg transition-all duration-300"
+        >
+          Back
+        </button>
+      </div>
+
+      {/* Main Content */}
+      <div className="flex flex-grow h-[90%] w-[100%]" style={{ backgroundColor: "#f5f5f5" }}>
+        {/* Slide Layout Sidebar */}
+        <div className="w-[250px] p-4 border-r-2 border-gray-300 overflow-y-auto" 
+          style={{ backgroundColor: "#f5f5f5" }}
+        >
+          <h3 className="text-md font-semibold text-right sticky top-0 z-10 h-[5%] p-2" 
+            style={{ backgroundColor: "#f5f5f5" }}
+          >
+            Slides
+          </h3>
+          <div className="space-y-4">
+            {currentSlides.map((slide) => (
+              <div
+                key={slide.id}
+                onClick={() => setCurrentSlide(slide)}
+                className={`
+                  mt-4 p-2 bg-white w-[200px] h-[141px]
+                  cursor-pointer rounded-lg
+                  ${currentSlide && currentSlide.id === slide.id ? 'border-4 border-blue-500' : 'hover:border-2 hover:border-light-blue-500'}
+                  shadow-md hover:shadow-lg transition-all duration-300 ease-in-out
+                  relative
+                `}
+              >
+                {slide.layouts && slide.layouts.length > 0 && (
+                  slide.layouts
+                    .filter(layoutObj => layoutObj.layout === (slideLayouts[slide.id] || slide.layouts[0].layout))
+                    .map((layoutObj) => (
+                      <div key={layoutObj.layout} className="h-full w-full">
+                        <div
+                          className="w-[100%] h-[100%]"
+                          style={{
+                            backgroundImage: `url(${layoutObj.previewImage})`,
+                            backgroundSize: 'contain',
+                            backgroundPosition: 'center',
+                            backgroundRepeat: 'no-repeat'
+                          }}
+                        ></div>
+                      </div>
+                    ))
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Canvas */}
+        <div className="w-[calc(100%-250px)] p-4 flex items-center justify-center">
+          <div className="w-[95%] bg-white border h-[90%] shadow-md hover:shadow-lg transition-all duration-300 ease-in-out">
+            {currentSlide && currentSlide.layouts ? (
+              currentSlide.layouts
+                .filter(layoutObj => layoutObj.layout === (slideLayouts[currentSlide.id] || currentSlide.layouts[0].layout))
+                .map((layoutObj) => (
+                  <div key={layoutObj.layout} className="w-full h-full rounded-lg">
+                    {layoutObj.elements.map((element) => (
+                      element.type === "widget" ? (
+                        <div key={element.id} className="w-full h-full">
+                          {renderWidget(element, slideLayouts[currentSlide.id] || currentSlide.layouts[0].layout)}
+                        </div>
+                      ) : (
+                        <p key={element.id}>{element.title}</p>
+                      )
+                    ))}
+                    {textBoxes[currentSlide.id]?.map((textBox) => (
+                      <DraggableTextBox
+                        key={textBox.id}
+                        id={textBox.id}
+                        initialText={textBox.text}
+                        onDelete={() => {}} // Read-only view
+                        onTextChange={() => {}} // Read-only view
+                      />
+                    ))}
+                  </div>
+                ))
+            ) : (
+              <div className="flex items-center justify-center h-full">
+                <p className="text-gray-500">Please select a slide</p>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default DashboardView; 

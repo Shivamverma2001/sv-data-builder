@@ -343,10 +343,15 @@ const EditorPage = () => {
 
   // Function to handle layout change for a specific slide
   const handleLayoutChange = (slideId, newLayout) => {
-    setSlideLayouts((prevLayouts) => ({
-      ...prevLayouts,
-      [slideId]: newLayout, // Update the layout for the specific slide
-    }));
+    setSlideLayouts((prevLayouts) => {
+      const updatedLayouts = {
+        ...prevLayouts,
+        [slideId]: newLayout,
+      };
+      // Save to localStorage whenever layouts change
+      localStorage.setItem('slideLayouts', JSON.stringify(updatedLayouts));
+      return updatedLayouts;
+    });
   };
 
   // Function to handle slide deletion
@@ -898,7 +903,10 @@ const EditorPage = () => {
 
         {/* Third Div for Additional Buttons (Optional) */}
         <div className="flex items-center justify-between w-[20%]">
-          <button className="p-2 bg-white w-[90px] text-sm rounded-md font-semibold text-center shadow-md hover:bg-gray-300 hover:shadow-lg transition-all duration-300">
+          <button 
+            className="p-2 bg-white w-[90px] text-sm rounded-md font-semibold text-center shadow-md hover:bg-gray-300 hover:shadow-lg transition-all duration-300"
+            onClick={() => router.push(`/dashboard/${router.query.id}`)}
+          >
             Dashboard
           </button>
           <button className="p-2 bg-white text-sm w-[90px] rounded-md font-semibold text-center shadow-md hover:bg-gray-300 hover:shadow-lg transition-all duration-300">
