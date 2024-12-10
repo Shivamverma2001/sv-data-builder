@@ -723,10 +723,9 @@ const EditorPage = () => {
   useEffect(() => {
     if (!currentSlide) return;
 
-    // Get highlights for current slide
+    const addedSpans = []; // Keep track of added spans
     const slideHighlights = highlights[currentSlide.id] || {};
     
-    // Apply each highlight
     Object.entries(slideHighlights).forEach(([highlightId, highlight]) => {
       const textNodes = document.evaluate(
         `//text()[contains(., '${highlight.text}')]`,
@@ -779,31 +778,36 @@ const EditorPage = () => {
           }
         });
 
-        // Add right-click handler
+        // Update right-click handler
         span.addEventListener('contextmenu', (e) => {
           e.preventDefault();
           if (confirm('Remove this highlight and its comment?')) {
             // Get the highlightId from the span
             const highlightIdToRemove = span.dataset.highlightId;
             
-            // Remove the span from DOM
-            const parent = span.parentNode;
-            while (span.firstChild) {
-              parent.insertBefore(span.firstChild, span);
-            }
-            parent.removeChild(span);
+            // Find all spans with the same highlightId
+            const allSpansToRemove = document.querySelectorAll(`span[data-highlight-id="${highlightIdToRemove}"]`);
+            
+            // Remove all matching spans
+            allSpansToRemove.forEach(spanToRemove => {
+              if (spanToRemove.parentNode) {
+                const parent = spanToRemove.parentNode;
+                while (spanToRemove.firstChild) {
+                  parent.insertBefore(spanToRemove.firstChild, spanToRemove);
+                }
+                parent.removeChild(spanToRemove);
+              }
+            });
             
             // Remove from state and localStorage
             setHighlights(prev => {
               const newHighlights = { ...prev };
               if (newHighlights[currentSlide.id]) {
                 delete newHighlights[currentSlide.id][highlightIdToRemove];
-                // If no more highlights for this slide, remove the slide entry
                 if (Object.keys(newHighlights[currentSlide.id]).length === 0) {
                   delete newHighlights[currentSlide.id];
                 }
               }
-              // Update localStorage immediately
               localStorage.setItem('slideHighlights', JSON.stringify(newHighlights));
               return newHighlights;
             });
@@ -820,8 +824,22 @@ const EditorPage = () => {
         const range = document.createRange();
         range.selectNode(textNode);
         range.surroundContents(span);
+        addedSpans.push(span);
       }
     });
+
+    // Cleanup function
+    return () => {
+      addedSpans.forEach(span => {
+        if (span.parentNode) {
+          const parent = span.parentNode;
+          while (span.firstChild) {
+            parent.insertBefore(span.firstChild, span);
+          }
+          parent.removeChild(span);
+        }
+      });
+    };
   }, [currentSlide, highlights]);
 
   // Add this useEffect to handle highlighting
