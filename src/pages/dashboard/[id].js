@@ -136,9 +136,55 @@ const DashboardView = () => {
           backgroundColor={currentLayoutObj?.backgroundColor}
           backgroundImage={currentLayoutObj?.backgroundImage}
         />;
+      case "blank":
+        return (
+          <div 
+            className="w-full h-full relative" // Add relative positioning
+            style={{
+              backgroundColor: currentLayoutObj?.backgroundColor,
+              backgroundImage: currentLayoutObj?.backgroundImage ? `url(${currentLayoutObj.backgroundImage})` : undefined,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }}
+          >
+            {/* Text boxes will be positioned relative to this div */}
+            {textBoxes[currentSlide.id]?.map((textBox) => (
+              <ReadOnlyTextBox
+                key={textBox.id}
+                text={textBox.text}
+                position={textBox.position}
+              />
+            ))}
+          </div>
+        );
       default:
         return null;
     }
+  };
+
+  // Create a ReadOnlyTextBox component inside DashboardView
+  const ReadOnlyTextBox = ({ text, position }) => {
+    return (
+      <div 
+        className="absolute p-2 bg-white border border-gray-200 rounded shadow-sm"
+        style={{ 
+          minWidth: '100px',
+          minHeight: '50px',
+          maxWidth: '300px',  // Set a reasonable max width
+          maxHeight: '200px', // Set a reasonable max height
+          position: 'absolute',
+          left: `${position?.x || 100}px`,
+          top: `${position?.y || 100}px`,
+          zIndex: 10,
+          overflowY: 'auto',  // Enable vertical scrolling
+          overflowX: 'hidden', // Hide horizontal scrollbar
+          wordWrap: 'break-word', // Wrap long words
+          whiteSpace: 'pre-wrap', // Preserve line breaks and spaces
+        }}
+      >
+        {text}
+      </div>
+    );
   };
 
   return (
@@ -220,15 +266,6 @@ const DashboardView = () => {
                       ) : (
                         <p key={element.id}>{element.title}</p>
                       )
-                    ))}
-                    {textBoxes[currentSlide.id]?.map((textBox) => (
-                      <DraggableTextBox
-                        key={textBox.id}
-                        id={textBox.id}
-                        initialText={textBox.text}
-                        onDelete={() => {}} // Read-only view
-                        onTextChange={() => {}} // Read-only view
-                      />
                     ))}
                   </div>
                 ))

@@ -6,15 +6,19 @@ import { faTrashAlt } from '@fortawesome/free-solid-svg-icons';
 interface DraggableTextBoxProps {
   id: string;
   initialText: string;
+  position?: { x: number; y: number };
   onDelete: (id: string) => void;
   onTextChange: (text: string) => void;
+  onPositionChange?: (position: { x: number; y: number }) => void;
 }
 
 const DraggableTextBox: React.FC<DraggableTextBoxProps> = ({
   id,
   initialText,
+  position,
   onDelete,
-  onTextChange
+  onTextChange,
+  onPositionChange
 }) => {
   const [text, setText] = useState(initialText);
   const [isEditing, setIsEditing] = useState(false);
@@ -22,14 +26,17 @@ const DraggableTextBox: React.FC<DraggableTextBoxProps> = ({
   return (
     <Rnd
       default={{
-        x: 100,
-        y: 100,
+        x: position?.x || 100,
+        y: position?.y || 100,
         width: 200,
         height: 100,
       }}
       minWidth={100}
       minHeight={50}
       bounds="parent"
+      onDragStop={(e, d) => {
+        onPositionChange?.({ x: d.x, y: d.y });
+      }}
     >
       <div className="relative w-full h-full group bg-white">
         <button

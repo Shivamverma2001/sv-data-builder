@@ -330,6 +330,31 @@ const EditorPage = () => {
           backgroundColor={currentLayoutObj?.backgroundColor}
           backgroundImage={currentLayoutObj?.backgroundImage}
         />;
+      case "blank":
+        return (
+          <div 
+            className="w-full h-full relative" // Add relative positioning
+            style={{
+              backgroundColor: currentLayoutObj?.backgroundColor,
+              backgroundImage: currentLayoutObj?.backgroundImage ? `url(${currentLayoutObj.backgroundImage})` : undefined,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }}
+          >
+            {/* Text boxes will be positioned relative to this div */}
+            {textBoxes[currentSlide.id]?.map((textBox) => (
+              <DraggableTextBox
+                key={textBox.id}
+                id={textBox.id}
+                initialText={textBox.text}
+                position={textBox.position}
+                onDelete={(id) => handleDeleteTextBox(currentSlide.id, id)}
+                onTextChange={(newText) => handleTextBoxContentChange(currentSlide.id, textBox.id, newText)}
+                onPositionChange={(newPosition) => handleTextBoxPositionChange(currentSlide.id, textBox.id, newPosition)}
+              />
+            ))}
+          </div>
+        );
         case 'highlight':
     if (val === 'start') {
       setIsHighlighting(true);
@@ -650,7 +675,8 @@ const EditorPage = () => {
           if (currentSlide) {
             const newTextBox = {
               id: `textbox-${Date.now()}`,
-              text: ''
+              text: '',
+              position: { x: 100, y: 100 }  // Add default position
             };
             
             setTextBoxes(prev => {
@@ -865,6 +891,22 @@ const EditorPage = () => {
     });
   };
 
+  const handleTextBoxPositionChange = (slideId, textBoxId, newPosition) => {
+    setTextBoxes(prev => {
+      const updatedTextBoxes = {
+        ...prev,
+        [slideId]: (prev[slideId] || []).map(box => 
+          box.id === textBoxId 
+            ? { ...box, position: newPosition }
+            : box
+        )
+      };
+      // Save to localStorage immediately
+      localStorage.setItem('slideTextBoxes', JSON.stringify(updatedTextBoxes));
+      return updatedTextBoxes;
+    });
+  };
+
   return (
     <div className="h-screen w-full flex flex-col" style={{ fontFamily: globalFont }}>
       {/* Toolbar */}
@@ -1055,15 +1097,6 @@ const EditorPage = () => {
                         return <p key={element.id}>{element.title}</p>; 
                       }
                     })}
-                    {textBoxes[currentSlide.id]?.map((textBox) => (
-                      <DraggableTextBox
-                        key={textBox.id}
-                        id={textBox.id}
-                        initialText={textBox.text}
-                        onDelete={(id) => handleDeleteTextBox(currentSlide.id, id)}
-                        onTextChange={(newText) => handleTextBoxContentChange(currentSlide.id, textBox.id, newText)}
-                      />
-                    ))}
                   </div>
                 ))
               : <div className="flex items-center justify-center h-full">
