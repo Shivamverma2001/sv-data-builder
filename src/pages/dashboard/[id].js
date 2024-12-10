@@ -4,6 +4,8 @@ import PortfolioAllocation from "../../widgets/PortfolioAllocation";
 import CoverSlide from '../../widgets/CoverSlide';
 import PerformancePreview from "../../widgets/PerformancePreview";
 import DraggableTextBox from '@/components/DraggableTextBox';
+import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
 
 const DashboardView = () => {
   const router = useRouter();
@@ -187,6 +189,53 @@ const DashboardView = () => {
     );
   };
 
+  const handleDownloadPDF = async () => {
+    try {
+      const pdf = new jsPDF('l', 'mm', 'a4'); // landscape orientation
+      const mainCanvas = document.querySelector('.slide-canvas');
+      if (!mainCanvas) return;
+
+      // Save current slide
+      const currentSlideBackup = currentSlide;
+
+      // Loop through all slides
+      for (let i = 0; i < currentSlides.length; i++) {
+        // Set current slide to capture
+        setCurrentSlide(currentSlides[i]);
+        
+        // Wait for the slide to render
+        await new Promise(resolve => setTimeout(resolve, 500));
+
+        // If not the first page, add a new page
+        if (i > 0) {
+          pdf.addPage();
+        }
+
+        const canvas = await html2canvas(mainCanvas, {
+          scale: 2,
+          useCORS: true,
+          logging: false,
+          allowTaint: true,
+          backgroundColor: '#ffffff'
+        });
+
+        const imgData = canvas.toDataURL('image/jpeg', 1.0);
+        const imgProps = pdf.getImageProperties(imgData);
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+        pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+      }
+
+      // Restore original slide
+      setCurrentSlide(currentSlideBackup);
+
+      pdf.save('presentation.pdf');
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+    }
+  };
+
   return (
     <div className="h-screen w-full flex flex-col">
       {/* Header */}
@@ -197,10 +246,15 @@ const DashboardView = () => {
           <img src="/valuefylogo.png" alt="Logo" className="h-10" />
         </div>
         <button 
-          onClick={() => router.back()}
-          className="p-2 bg-white text-sm w-[90px] rounded-md font-semibold text-center shadow-md hover:bg-gray-300 hover:shadow-lg transition-all duration-300"
+          onClick={handleDownloadPDF}
+          className="p-2 bg-white text-sm w-[120px] rounded-md font-semibold text-center shadow-md hover:bg-gray-300 hover:shadow-lg transition-all duration-300 flex items-center justify-center gap-2"
         >
-          Back
+          <img 
+            src="/download.png" 
+            alt="Download" 
+            className="w-4 h-4"
+          />
+          Download PDF
         </button>
       </div>
 
@@ -253,7 +307,7 @@ const DashboardView = () => {
         {/* Canvas */}
         <div className="w-[calc(100%-250px)] p-4 flex items-center justify-center">
           <div 
-            className="w-[95%] bg-white border h-[90%] shadow-md hover:shadow-lg transition-all duration-300 ease-in-out"
+            className="slide-canvas w-[95%] bg-white border h-[90%] shadow-md hover:shadow-lg transition-all duration-300 ease-in-out"
             style={{ fontFamily: globalFont }}
           >
             {currentSlide && currentSlide.layouts ? (
