@@ -6,6 +6,8 @@ import PerformancePreview from "../../widgets/PerformancePreview";
 import DraggableTextBox from '@/components/DraggableTextBox';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faDownload } from '@fortawesome/free-solid-svg-icons';
 
 const DashboardView = () => {
   const router = useRouter();
@@ -262,9 +264,8 @@ const DashboardView = () => {
           onClick={handleDownloadPDF}
           className="p-2 bg-white text-sm w-[120px] rounded-md font-semibold text-center shadow-md hover:bg-gray-300 hover:shadow-lg transition-all duration-300 flex items-center justify-center gap-2"
         >
-          <img 
-            src="/download.png" 
-            alt="Download" 
+          <FontAwesomeIcon 
+            icon={faDownload} 
             className="w-4 h-4"
           />
           Download PDF
