@@ -639,7 +639,123 @@ const EditorPage = () => {
   const [highlights, setHighlights] = useState({});
 
   useEffect(() => {
-    if (!isHighlighting) return;
+    const savedHighlights = localStorage.getItem('slideHighlights');
+    if (savedHighlights) {
+      setHighlights(JSON.parse(savedHighlights));
+    }
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem('slideHighlights', JSON.stringify(highlights));
+  }, [highlights]);
+
+  useEffect(() => {
+    if (!currentSlide) return;
+
+    // Get highlights for current slide
+    const slideHighlights = highlights[currentSlide.id] || {};
+    
+    // Apply each highlight
+    Object.entries(slideHighlights).forEach(([highlightId, highlight]) => {
+      const textNodes = document.evaluate(
+        `//text()[contains(., '${highlight.text}')]`,
+        document.body,
+        null,
+        XPathResult.ORDERED_NODE_SNAPSHOT_TYPE,
+        null
+      );
+
+      for (let i = 0; i < textNodes.snapshotLength; i++) {
+        const textNode = textNodes.snapshotItem(i);
+        const span = document.createElement('span');
+        span.dataset.highlightId = highlightId;
+        span.className = 'highlighted-text';
+        span.style.backgroundColor = highlight.color;
+        span.style.padding = '0 2px';
+        span.style.borderRadius = '2px';
+        span.style.cursor = 'pointer';
+
+        // Add hover functionality
+        span.addEventListener('mouseenter', () => {
+          const tooltip = document.createElement('div');
+          const tooltipId = `tooltip-${Date.now()}`;
+          tooltip.id = tooltipId;
+          tooltip.className = 'highlight-tooltip';
+          tooltip.innerHTML = `
+            <p>${highlight.comment}</p>
+            <p class="text-xs text-gray-500 mt-1">Right-click to remove highlight</p>
+          `;
+          tooltip.style.position = 'absolute';
+          tooltip.style.backgroundColor = 'white';
+          tooltip.style.padding = '8px';
+          tooltip.style.borderRadius = '4px';
+          tooltip.style.boxShadow = '0 2px 4px rgba(0,0,0,0.1)';
+          tooltip.style.zIndex = '1000';
+          
+          const rect = span.getBoundingClientRect();
+          tooltip.style.left = `${rect.left}px`;
+          tooltip.style.top = `${rect.bottom + 8}px`;
+          
+          document.body.appendChild(tooltip);
+          span.dataset.tooltipId = tooltipId;
+        });
+
+        span.addEventListener('mouseleave', () => {
+          const tooltipId = span.dataset.tooltipId;
+          if (tooltipId) {
+            const tooltip = document.getElementById(tooltipId);
+            if (tooltip) tooltip.remove();
+          }
+        });
+
+        // Add right-click handler
+        span.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          if (confirm('Remove this highlight and its comment?')) {
+            // Get the highlightId from the span
+            const highlightIdToRemove = span.dataset.highlightId;
+            
+            // Remove the span from DOM
+            const parent = span.parentNode;
+            while (span.firstChild) {
+              parent.insertBefore(span.firstChild, span);
+            }
+            parent.removeChild(span);
+            
+            // Remove from state and localStorage
+            setHighlights(prev => {
+              const newHighlights = { ...prev };
+              if (newHighlights[currentSlide.id]) {
+                delete newHighlights[currentSlide.id][highlightIdToRemove];
+                // If no more highlights for this slide, remove the slide entry
+                if (Object.keys(newHighlights[currentSlide.id]).length === 0) {
+                  delete newHighlights[currentSlide.id];
+                }
+              }
+              // Update localStorage immediately
+              localStorage.setItem('slideHighlights', JSON.stringify(newHighlights));
+              return newHighlights;
+            });
+
+            // Remove any existing tooltip
+            const tooltipId = span.dataset.tooltipId;
+            if (tooltipId) {
+              const tooltip = document.getElementById(tooltipId);
+              if (tooltip) tooltip.remove();
+            }
+          }
+        });
+
+        const range = document.createRange();
+        range.selectNode(textNode);
+        range.surroundContents(span);
+      }
+    });
+  }, [currentSlide, highlights]);
+
+  // Add this useEffect to handle highlighting
+  useEffect(() => {
+    if (!isHighlighting || !currentSlide) return;
 
     const handleMouseUp = () => {
       const selection = window.getSelection();
@@ -659,69 +775,19 @@ const EditorPage = () => {
           highlightedContent.style.padding = '0 2px';
           highlightedContent.style.borderRadius = '2px';
           highlightedContent.style.cursor = 'pointer';
-          
-          // Add right-click handler to remove highlight
-          highlightedContent.addEventListener('contextmenu', (e) => {
-            e.preventDefault(); // Prevent default context menu
-            if (confirm('Remove this highlight?')) {
-              const parent = highlightedContent.parentNode;
-              while (highlightedContent.firstChild) {
-                parent.insertBefore(highlightedContent.firstChild, highlightedContent);
-              }
-              parent.removeChild(highlightedContent);
-              
-              // Remove from highlights state
-              setHighlights(prev => {
-                const newHighlights = { ...prev };
-                delete newHighlights[highlightId];
-                return newHighlights;
-              });
-            }
-          });
-          
-          // Add hover functionality for tooltip
-          highlightedContent.addEventListener('mouseenter', () => {
-            const tooltip = document.createElement('div');
-            const tooltipId = `tooltip-${Date.now()}`;
-            tooltip.id = tooltipId;
-            tooltip.className = 'highlight-tooltip';
-            tooltip.innerHTML = `
-              <p>${comment}</p>
-              <p class="text-xs text-gray-500 mt-1">Right-click to remove highlight</p>
-            `;
-            tooltip.style.position = 'absolute';
-            tooltip.style.backgroundColor = 'white';
-            tooltip.style.padding = '8px';
-            tooltip.style.borderRadius = '4px';
-            tooltip.style.boxShadow = '0 2px 4px rgba(0,0,0,0.1)';
-            tooltip.style.zIndex = '1000';
-            
-            const rect = highlightedContent.getBoundingClientRect();
-            tooltip.style.left = `${rect.left}px`;
-            tooltip.style.top = `${rect.bottom + 8}px`;
-            
-            document.body.appendChild(tooltip);
-            highlightedContent.dataset.tooltipId = tooltipId;
-          });
-
-          highlightedContent.addEventListener('mouseleave', () => {
-            const tooltipId = highlightedContent.dataset.tooltipId;
-            if (tooltipId) {
-              const tooltip = document.getElementById(tooltipId);
-              if (tooltip) {
-                tooltip.remove();
-              }
-            }
-          });
 
           try {
             range.surroundContents(highlightedContent);
+            // Store highlight in state with slide ID
             setHighlights(prev => ({
               ...prev,
-              [highlightId]: {
-                text,
-                comment,
-                color: '#ffeb3b50'
+              [currentSlide.id]: {
+                ...(prev[currentSlide.id] || {}),
+                [highlightId]: {
+                  text,
+                  comment,
+                  color: '#ffeb3b50'
+                }
               }
             }));
           } catch (error) {
@@ -737,7 +803,7 @@ const EditorPage = () => {
 
     document.addEventListener('mouseup', handleMouseUp);
     return () => document.removeEventListener('mouseup', handleMouseUp);
-  }, [isHighlighting]);
+  }, [isHighlighting, currentSlide]);
 
   return (
     <div className="h-screen w-full flex flex-col" style={{ fontFamily: globalFont }}>
