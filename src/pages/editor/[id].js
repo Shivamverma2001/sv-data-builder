@@ -17,6 +17,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog"; // Add these imports
 import DropDownDemo from "../../components/ui/DropDownDemo";
+import ContextMenu from "@/components/ui/ContextMenu";
 
 
 // Create a memoized slide item component
@@ -530,17 +531,17 @@ const EditorPage = () => {
         { 
           label: "Arial", 
           value: "font:Arial", 
-          preview: "/fonts/Arial.png"  // Update path to match your font preview image
+          preview: "/fonts/Arial.png"
         },
         { 
           label: "Times New Roman", 
           value: "font:Times New Roman", 
-          preview: "/fonts/timesNewRoman.jpeg"  // Update path to match your font preview image
+          preview: "/fonts/timesNewRoman.jpeg"
         },
         { 
           label: "Raleway", 
           value: "font:Raleway", 
-          preview: "/fonts/Raleway.png"  // Update path to match your font preview image
+          preview: "/fonts/Raleway.png"
         },
       ]
     },
@@ -557,9 +558,9 @@ const EditorPage = () => {
       items: [
         { label: "Image 1", value: "bgimage:/coverImage1.png", preview: "/coverImage1.png" },
         { label: "Image 2", value: "bgimage:/coverImage2.png", preview: "/coverImage2.png" },
-        { label: "Image 3", value: "bgimage:/coverImage2.png", preview: "/coverImage3.png" },
-        { label: "Cover 4", value: "bgimage:/coverImage4.webp", preview: "/coverImage4.webp" },
-        { label: "Cover 5", value: "bgimage:/coverImage5.webp", preview: "/coverImage5.webp" },
+        { label: "Image 3", value: "bgimage:/coverImage3.png", preview: "/coverImage3.png" },
+        { label: "Image 4", value: "bgimage:/coverImage4.webp", preview: "/coverImage4.webp" },
+        { label: "Image 5", value: "bgimage:/coverImage5.webp", preview: "/coverImage5.webp" },
       ]
     },
     {
@@ -925,6 +926,19 @@ const EditorPage = () => {
     });
   };
 
+  // Add these states at the top of your component
+  const [contextMenu, setContextMenu] = useState({ visible: false, x: 0, y: 0 });
+
+  // Add this handler for right-click
+  const handleContextMenu = (e) => {
+    e.preventDefault();
+    setContextMenu({
+      visible: true,
+      x: e.clientX,
+      y: e.clientY
+    });
+  };
+
   return (
     <div className="h-screen w-full flex flex-col">
       {/* Toolbar */}
@@ -940,25 +954,7 @@ const EditorPage = () => {
 
         {/* Second Div for Buttons */}
         <div className="flex items-center justify-center space-x-4 w-[50%]">
-          {/* Template Button */}
-          <div className="relative">
-            <DropDownDemo
-              trigger={
-                <button className="flex flex-col items-center p-2 justify-center hover:bg-gray-200 hover:scale-105 transition-all duration-300 ease-in-out">
-                  <img
-                    src="/template.png"
-                    alt="Template"
-                    className="w-8 h-8 mb-2 transition-all duration-300 ease-in-out hover:scale-110"
-                  />
-                  <span className="font-semibold text-xs">Template</span>
-                </button>
-              }
-              options={dropdownOptions}
-              onSelect={handleDropdownSelect}
-              align="center"
-              className="w-48"
-            />
-          </div>
+          {/* Remove the template button */}
         </div>
 
         {/* Third Div for Additional Buttons (Optional) */}
@@ -1091,6 +1087,7 @@ const EditorPage = () => {
         {/* Canvas: Content area for the selected layout */}
         <div className={`w-[60%] border p-4 flex m-auto items-center justify-center h-[80%] rounded-lg`} 
           style={{ backgroundColor: "#f5f5f5" }}
+          onContextMenu={handleContextMenu}
         >
           <div 
             className="w-[95%] bg-white border h-[90%] shadow-md hover:shadow-lg transition-all duration-300 ease-in-out"
@@ -1120,6 +1117,15 @@ const EditorPage = () => {
                 </div>
             }
           </div>
+          {contextMenu.visible && (
+            <ContextMenu
+              x={contextMenu.x}
+              y={contextMenu.y}
+              options={dropdownOptions}
+              onSelect={handleDropdownSelect}
+              onClose={() => setContextMenu({ visible: false, x: 0, y: 0 })}
+            />
+          )}
         </div>
 
         {/* Layout Selector: Shows all layouts of the selected slide */}
