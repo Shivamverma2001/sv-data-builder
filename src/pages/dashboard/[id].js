@@ -1,13 +1,10 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/router";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faExpand, faCompress, faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons';
 import PortfolioAllocation from "../../widgets/PortfolioAllocation";
 import CoverSlide from '../../widgets/CoverSlide';
 import PerformancePreview from "../../widgets/PerformancePreview";
-import DraggableTextBox from '@/components/DraggableTextBox';
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faDownload } from '@fortawesome/free-solid-svg-icons';
 
 const DashboardView = () => {
   const router = useRouter();
@@ -17,6 +14,9 @@ const DashboardView = () => {
   const [textBoxes, setTextBoxes] = useState({});
   const [slideLayouts, setSlideLayouts] = useState({});
   const [highlights, setHighlights] = useState({});
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const canvasRef = useRef(null);
 
   // Load saved data from localStorage
   useEffect(() => {
@@ -170,20 +170,20 @@ const DashboardView = () => {
   const ReadOnlyTextBox = ({ text, position }) => {
     return (
       <div 
-        className="absolute p-2 bg-white border border-gray-200 rounded shadow-sm"
+        className="absolute p-3 bg-white border border-gray-200 rounded-lg shadow-sm"
         style={{ 
           minWidth: '100px',
           minHeight: '50px',
-          maxWidth: '300px',  // Set a reasonable max width
-          maxHeight: '200px', // Set a reasonable max height
+          maxWidth: '300px',
+          maxHeight: '200px',
           position: 'absolute',
           left: `${position?.x || 100}px`,
           top: `${position?.y || 100}px`,
           zIndex: 10,
-          overflowY: 'auto',  // Enable vertical scrolling
-          overflowX: 'hidden', // Hide horizontal scrollbar
-          wordWrap: 'break-word', // Wrap long words
-          whiteSpace: 'pre-wrap', // Preserve line breaks and spaces
+          overflowY: 'auto',
+          overflowX: 'hidden',
+          wordWrap: 'break-word',
+          whiteSpace: 'pre-wrap',
         }}
       >
         {text}
@@ -191,163 +191,251 @@ const DashboardView = () => {
     );
   };
 
-  const handleDownloadPDF = async () => {
-    try {
-      // Initialize PDF in landscape mode with A4 size
-      const pdf = new jsPDF({
-        orientation: 'landscape',
-        unit: 'mm',
-        format: [297, 210],  // A4 dimensions in mm
-      });
+  // Handle fullscreen changes
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(document.fullscreenElement !== null);
+    };
 
-      const mainCanvas = document.querySelector('.slide-canvas');
-      if (!mainCanvas) return;
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, []);
 
-      // Save current slide
-      const currentSlideBackup = currentSlide;
-
-      // Loop through all slides
-      for (let i = 0; i < currentSlides.length; i++) {
-        // Set current slide to capture
-        setCurrentSlide(currentSlides[i]);
-        
-        // Wait for the slide to render
-        await new Promise(resolve => setTimeout(resolve, 1000));
-
-        // If not the first page, add a new page
-        if (i > 0) {
-          pdf.addPage([297, 210], 'landscape');
-        }
-
-        const canvas = await html2canvas(mainCanvas, {
-          scale: 2,
-          useCORS: true,
-          logging: false,
-          allowTaint: true,
-          backgroundColor: '#ffffff',
-          width: mainCanvas.offsetWidth,
-          height: mainCanvas.offsetHeight,
-        });
-
-        // Add image to PDF with full page dimensions
-        pdf.addImage(
-          canvas.toDataURL('image/png', 1.0),
-          'PNG',
-          0,
-          0,
-          297,  // Full width of A4 landscape
-          210,  // Full height of A4 landscape
-          undefined,
-          'FAST'
-        );
+  // Handle escape key
+  useEffect(() => {
+    const handleEscKey = (event) => {
+      if (event.key === 'Escape' && isFullscreen) {
+        document.exitFullscreen();
       }
+    };
 
-      // Restore original slide
-      setCurrentSlide(currentSlideBackup);
+    document.addEventListener('keydown', handleEscKey);
+    return () => document.removeEventListener('keydown', handleEscKey);
+  }, [isFullscreen]);
 
-      pdf.save('presentation.pdf');
-    } catch (error) {
-      console.error('Error generating PDF:', error);
+  // Toggle fullscreen
+  const toggleFullscreen = () => {
+    if (!isFullscreen) {
+      canvasRef.current.requestFullscreen();
+    } else {
+      document.exitFullscreen();
     }
   };
 
-  return (
-    <div className="h-screen w-full flex flex-col">
-      {/* Header */}
-      <div className="h-[10%] w-full flex items-center border-b-2 border-gray-300 justify-between px-4" 
-        style={{ backgroundColor: "#f5f5f5" }}
-      >
-        <div className="w-[10%]">
-          <img src="/valuefylogo.png" alt="Logo" className="h-10" />
-        </div>
-        <button 
-          onClick={handleDownloadPDF}
-          className="p-2 bg-white text-sm w-[120px] rounded-md font-semibold text-center shadow-md hover:bg-gray-300 hover:shadow-lg transition-all duration-300 flex items-center justify-center gap-2"
+  // Handle keyboard navigation in fullscreen
+  useEffect(() => {
+    const handleKeyPress = (event) => {
+      if (!isFullscreen) return;
+
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        event.preventDefault();
+        
+        const currentIndex = currentSlides.findIndex(slide => slide.id === currentSlide?.id);
+        if (currentIndex === -1) return;
+
+        let nextIndex;
+        if (event.key === 'ArrowRight') {
+          // Go to next slide, or stay at last slide
+          nextIndex = Math.min(currentIndex + 1, currentSlides.length - 1);
+        } else {
+          // Go to previous slide, or stay at first slide
+          nextIndex = Math.max(currentIndex - 1, 0);
+        }
+
+        setCurrentSlide(currentSlides[nextIndex]);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyPress);
+    return () => document.removeEventListener('keydown', handleKeyPress);
+  }, [isFullscreen, currentSlide, currentSlides]);
+
+  // Optional: Add navigation buttons in fullscreen mode
+  const NavigationButtons = () => {
+    if (!isFullscreen) return null;
+
+    const currentIndex = currentSlides.findIndex(slide => slide.id === currentSlide?.id);
+    
+    return (
+      <>
+        {/* Previous Button */}
+        <button
+          onClick={() => setCurrentSlide(currentSlides[Math.max(currentIndex - 1, 0)])}
+          disabled={currentIndex === 0}
+          className={`
+            fixed left-6 top-1/2 -translate-y-1/2 p-3
+            rounded-full bg-white shadow-lg hover:shadow-xl
+            transition-all duration-200 z-50
+            ${currentIndex === 0 ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-50'}
+          `}
         >
           <FontAwesomeIcon 
-            icon={faDownload} 
-            className="w-4 h-4"
+            icon={faChevronLeft}
+            className="w-5 h-5 text-gray-600"
           />
-          Download PDF
         </button>
-      </div>
 
-      {/* Main Content */}
-      <div className="flex flex-grow h-[90%] w-[100%]" style={{ backgroundColor: "#f5f5f5" }}>
-        {/* Slide Layout Sidebar */}
-        <div className="w-[250px] p-4 border-r-2 border-gray-300 overflow-y-auto" 
-          style={{ backgroundColor: "#f5f5f5" }}
+        {/* Next Button */}
+        <button
+          onClick={() => setCurrentSlide(currentSlides[Math.min(currentIndex + 1, currentSlides.length - 1)])}
+          disabled={currentIndex === currentSlides.length - 1}
+          className={`
+            fixed right-6 top-1/2 -translate-y-1/2 p-3
+            rounded-full bg-white shadow-lg hover:shadow-xl
+            transition-all duration-200 z-50
+            ${currentIndex === currentSlides.length - 1 ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-50'}
+          `}
         >
-          <h3 className="text-md font-semibold text-right sticky top-0 z-10 h-[5%] p-2" 
-            style={{ backgroundColor: "#f5f5f5" }}
-          >
-            Slides
+          <FontAwesomeIcon 
+            icon={faChevronRight}
+            className="w-5 h-5 text-gray-600"
+          />
+        </button>
+      </>
+    );
+  };
+
+  return (
+    <div className="h-screen w-full bg-gray-50 flex">
+      {/* Slide Layout Toggle Button */}
+      <button
+        className="absolute p-2 top-3 left-4 hover:shadow-md transition-all duration-200 rounded z-20"
+        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "white")}
+        onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = isSidebarOpen ? "#white" : "transparent")}
+        onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+      >
+        <img
+          src={isSidebarOpen ? "/sidebarClose.png" : "/sidebarOpen.png"}
+          alt={isSidebarOpen ? "Close Sidebar" : "Open Sidebar"}
+          className="w-6 h-6"
+        />
+      </button>
+
+      {/* Collapsible Slide Navigation Sidebar */}
+      <div 
+        className={`${
+          isSidebarOpen ? "w-[300px]" : "w-0"
+        } bg-white shadow-lg border-r border-gray-200 transition-all duration-300 overflow-hidden`}
+      >
+        <div className="p-4 border-b border-gray-200">
+          <h3 className="text-lg text-right font-semibold text-gray-800">
+            Presentation Slides
           </h3>
-          <div className="space-y-4">
-            {currentSlides.map((slide) => (
-              <div
-                key={slide.id}
-                onClick={() => setCurrentSlide(slide)}
-                className={`
-                  mt-4 p-2 bg-white w-[200px] h-[141px]
-                  cursor-pointer rounded-lg
-                  ${currentSlide && currentSlide.id === slide.id ? 'border-4 border-blue-500' : 'hover:border-2 hover:border-light-blue-500'}
-                  shadow-md hover:shadow-lg transition-all duration-300 ease-in-out
-                  relative
-                `}
-              >
+        </div>
+        <div className="p-4 space-y-6 overflow-y-auto" style={{ height: 'calc(100vh - 73px)' }}>
+          {currentSlides.map((slide) => (
+            <div
+              key={slide.id}
+              onClick={() => setCurrentSlide(slide)}
+              className={`
+                group relative bg-white rounded-xl cursor-pointer
+                ${currentSlide && currentSlide.id === slide.id 
+                  ? 'ring-2 ring-blue-500 shadow-lg' 
+                  : 'hover:shadow-md border border-gray-200'
+                }
+                transition-all duration-200 ease-in-out
+                w-full
+                hover:transform hover:scale-[1.02]
+                mb-4 last:mb-8
+                pb-2
+              `}
+            >
+              <div className="aspect-video w-full overflow-hidden rounded-xl">
                 {slide.layouts && slide.layouts.length > 0 && (
                   slide.layouts
                     .filter(layoutObj => layoutObj.layout === (slideLayouts[slide.id] || slide.layouts[0].layout))
                     .map((layoutObj) => (
-                      <div key={layoutObj.layout} className="h-full w-full">
+                      <div key={layoutObj.layout} className="w-full h-full p-2">
                         <div
-                          className="w-[100%] h-[100%]"
+                          className="w-full h-full transform transition-transform duration-200"
                           style={{
                             backgroundImage: `url(${layoutObj.previewImage})`,
                             backgroundSize: 'contain',
                             backgroundPosition: 'center',
-                            backgroundRepeat: 'no-repeat'
+                            backgroundRepeat: 'no-repeat',
+                            minHeight: '160px'
                           }}
-                        ></div>
+                        />
                       </div>
                     ))
                 )}
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
         </div>
+      </div>
 
-        {/* Canvas */}
-        <div className="w-[calc(100%-250px)] h-full p-4 flex items-center justify-center">
-          <div 
-            className="slide-canvas w-full h-full bg-white border shadow-md hover:shadow-lg transition-all duration-300 ease-in-out"
-            style={{ 
-              fontFamily: globalFont,
-              aspectRatio: '16/9',  // Maintain 16:9 aspect ratio
-            }}
+      {/* Main Canvas Area */}
+      <div className="flex-1 p-4 overflow-hidden bg-white">
+        <div className="w-full h-full flex items-center justify-center relative">
+          {/* Fullscreen button with FontAwesome */}
+          <button
+            onClick={toggleFullscreen}
+            className={`
+              p-3 rounded-full bg-white shadow-lg hover:shadow-xl
+              transition-all duration-200
+              ${isFullscreen 
+                ? 'fixed top-6 right-6 z-50' 
+                : 'absolute top-4 right-4 z-30'
+              }
+            `}
+            title={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
           >
-            {currentSlide && currentSlide.layouts ? (
-              currentSlide.layouts
-                .filter(layoutObj => layoutObj.layout === (slideLayouts[currentSlide.id] || currentSlide.layouts[0].layout))
-                .map((layoutObj) => (
-                  <div key={layoutObj.layout} className="w-full h-full rounded-lg">
-                    {layoutObj.elements.map((element) => (
-                      element.type === "widget" ? (
-                        <div key={element.id} className="w-full h-full">
-                          {renderWidget(element, slideLayouts[currentSlide.id] || currentSlide.layouts[0].layout)}
-                        </div>
-                      ) : (
-                        <p key={element.id}>{element.title}</p>
-                      )
+            <FontAwesomeIcon 
+              icon={isFullscreen ? faCompress : faExpand}
+              className="w-5 h-5 text-gray-600 hover:text-gray-800 transition-colors"
+            />
+          </button>
+
+          {/* Navigation Buttons */}
+          {isFullscreen && <NavigationButtons />}
+
+          {/* Canvas with ref */}
+          <div 
+            ref={canvasRef}
+            className={`
+              transition-all duration-300 ease-in-out
+              ${isFullscreen 
+                ? 'fixed inset-0' 
+                : 'w-full max-w-[1400px] max-h-[800px] aspect-video rounded-2xl shadow-xl border border-gray-200'
+              }
+              overflow-hidden
+            `}
+            style={{ fontFamily: globalFont }}
+          >
+            <div
+              className="w-full h-full"
+              style={{ 
+                aspectRatio: isFullscreen ? undefined : '16/9',
+              }}
+            >
+              {currentSlide && currentSlide.layouts ? (
+                <div className="w-full h-full">
+                  {currentSlide.layouts
+                    .filter(layoutObj => layoutObj.layout === (slideLayouts[currentSlide.id] || currentSlide.layouts[0].layout))
+                    .map((layoutObj) => (
+                      <div key={layoutObj.layout} className="w-full h-full">
+                        {layoutObj.elements?.map((element) => (
+                          element.type === "widget" ? (
+                            <div key={element.id} className="w-full h-full">
+                              {renderWidget(element, slideLayouts[currentSlide.id])}
+                            </div>
+                          ) : (
+                            <p key={element.id} className="p-4 text-gray-700">{element.title}</p>
+                          )
+                        ))}
+                      </div>
                     ))}
+                </div>
+              ) : (
+                <div className="flex items-center justify-center h-full">
+                  <div className="text-center">
+                    <p className="text-gray-500 text-lg">Select a slide to preview</p>
+                    <p className="text-gray-400 text-sm mt-2">Choose from the sidebar on the left</p>
                   </div>
-                ))
-            ) : (
-              <div className="flex items-center justify-center h-full">
-                <p className="text-gray-500">Please select a slide</p>
-              </div>
-            )}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
