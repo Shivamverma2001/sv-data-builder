@@ -575,10 +575,117 @@ const EditorPage = () => {
       category: "Text Tools",
       items: [
         { label: "Add Text Box", value: "textbox:add", preview: "/textbox-icon.png" },
-        { label: "Highlight Text", value: "highlight:start", preview: "/highlight-icon.png" }
       ]
     }
   ];
+
+  // Add new state for text selection menu
+  const [textSelectionMenu, setTextSelectionMenu] = useState({ visible: false, x: 0, y: 0 });
+
+  // Modify the handleContextMenu function
+  const handleContextMenu = (e) => {
+    e.preventDefault();
+    const selection = window.getSelection();
+    const selectedText = selection?.toString().trim();
+
+    if (selectedText) {
+      // Show text selection menu
+      setTextSelectionMenu({
+        visible: true,
+        x: e.clientX,
+        y: e.clientY
+      });
+      setContextMenu({ visible: false, x: 0, y: 0 });
+    } else {
+      // Show regular context menu
+      setContextMenu({
+        visible: true,
+        x: e.clientX,
+        y: e.clientY
+      });
+      setTextSelectionMenu({ visible: false, x: 0, y: 0 });
+    }
+  };
+
+  // Add new component for text selection menu
+  const TextSelectionMenu = ({ x, y, onClose }) => {
+    const menuStyle = {
+      position: 'fixed',
+      top: `${y}px`,
+      left: `${x}px`,
+      backgroundColor: 'white',
+      borderRadius: '8px',
+      boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
+      padding: '8px',
+      zIndex: 1000,
+    };
+
+    const handleHighlight = () => {
+      const selection = window.getSelection();
+      const text = selection?.toString().trim();
+      
+      if (text) {
+        const highlightId = Date.now().toString();
+        const range = selection.getRangeAt(0);
+        const highlightedContent = document.createElement('span');
+        highlightedContent.dataset.highlightId = highlightId;
+        highlightedContent.className = 'highlighted-text';
+        highlightedContent.style.backgroundColor = '#ffeb3b50';
+        highlightedContent.style.padding = '0 2px';
+        highlightedContent.style.borderRadius = '2px';
+        highlightedContent.style.cursor = 'pointer';
+
+        try {
+          range.surroundContents(highlightedContent);
+          
+          // Show comment box
+          setCommentBox({
+            visible: true,
+            x: x + 20,
+            y: y,
+            highlightId,
+            text,
+            isEditing: false,
+            element: highlightedContent
+          });
+
+          // Add click handler to the highlighted content
+          highlightedContent.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const comment = highlights[currentSlide.id]?.[highlightId]?.comment;
+            
+            setHighlightContextMenu({
+              visible: true,
+              x: e.clientX,
+              y: e.clientY,
+              highlightId,
+              text,
+              comment
+            });
+          });
+
+        } catch (error) {
+          console.error('Failed to highlight text:', error);
+        }
+      }
+      onClose();
+    };
+
+    return (
+      <div style={menuStyle}>
+        <button
+          onClick={handleHighlight}
+          className="px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left rounded"
+        >
+          Highlight Text
+        </button>
+      </div>
+    );
+  };
+
+  // Add these states at the top of your component
+  const [contextMenu, setContextMenu] = useState({ visible: false, x: 0, y: 0 });
 
   // Add handler for dropdown selections
   const handleDropdownSelect = (value) => {
@@ -754,7 +861,6 @@ const EditorPage = () => {
           tooltip.className = 'highlight-tooltip';
           tooltip.innerHTML = `
             <p>${highlight.comment}</p>
-            <p class="text-xs text-gray-500 mt-1">Right-click to remove highlight</p>
           `;
           tooltip.style.position = 'absolute';
           tooltip.style.backgroundColor = 'white';
@@ -779,47 +885,20 @@ const EditorPage = () => {
           }
         });
 
-        // Update right-click handler
-        span.addEventListener('contextmenu', (e) => {
+        // Add click handler to show the context menu
+        span.addEventListener('click', (e) => {
           e.preventDefault();
-          if (confirm('Remove this highlight and its comment?')) {
-            // Get the highlightId from the span
-            const highlightIdToRemove = span.dataset.highlightId;
-            
-            // Find all spans with the same highlightId
-            const allSpansToRemove = document.querySelectorAll(`span[data-highlight-id="${highlightIdToRemove}"]`);
-            
-            // Remove all matching spans
-            allSpansToRemove.forEach(spanToRemove => {
-              if (spanToRemove.parentNode) {
-                const parent = spanToRemove.parentNode;
-                while (spanToRemove.firstChild) {
-                  parent.insertBefore(spanToRemove.firstChild, spanToRemove);
-                }
-                parent.removeChild(spanToRemove);
-              }
-            });
-            
-            // Remove from state and localStorage
-            setHighlights(prev => {
-              const newHighlights = { ...prev };
-              if (newHighlights[currentSlide.id]) {
-                delete newHighlights[currentSlide.id][highlightIdToRemove];
-                if (Object.keys(newHighlights[currentSlide.id]).length === 0) {
-                  delete newHighlights[currentSlide.id];
-                }
-              }
-              localStorage.setItem('slideHighlights', JSON.stringify(newHighlights));
-              return newHighlights;
-            });
-
-            // Remove any existing tooltip
-            const tooltipId = span.dataset.tooltipId;
-            if (tooltipId) {
-              const tooltip = document.getElementById(tooltipId);
-              if (tooltip) tooltip.remove();
-            }
-          }
+          e.stopPropagation();
+          const comment = highlights[currentSlide.id]?.[highlightId]?.comment;
+          
+          setHighlightContextMenu({
+            visible: true,
+            x: e.clientX,
+            y: e.clientY,
+            highlightId: span.dataset.highlightId,
+            text: span.textContent,
+            comment
+          });
         });
 
         const range = document.createRange();
@@ -841,7 +920,7 @@ const EditorPage = () => {
         }
       });
     };
-  }, [currentSlide, highlights]);
+  }, [currentSlide, highlights]); // Add dependencies
 
   // Add this useEffect to handle highlighting
   useEffect(() => {
@@ -926,17 +1005,260 @@ const EditorPage = () => {
     });
   };
 
-  // Add these states at the top of your component
-  const [contextMenu, setContextMenu] = useState({ visible: false, x: 0, y: 0 });
+  // First, add a new state for the comment box
+  const [commentBox, setCommentBox] = useState({
+    visible: false,
+    x: 0,
+    y: 0,
+    text: '',
+    highlightId: null,
+    isEditing: false
+  });
 
-  // Add this handler for right-click
-  const handleContextMenu = (e) => {
-    e.preventDefault();
-    setContextMenu({
-      visible: true,
-      x: e.clientX,
-      y: e.clientY
+  // Add the CommentBox component
+  const CommentBox = ({ x, y, onSave, onClose, initialComment = '', isEditing = false }) => {
+    const [comment, setComment] = useState(initialComment);
+    const inputRef = useRef(null);
+
+    useEffect(() => {
+      if (inputRef.current) {
+        inputRef.current.focus();
+      }
+    }, []);
+
+    const handleCancel = () => {
+      if (!isEditing && commentBox.element) {
+        const parent = commentBox.element.parentNode;
+        if (parent) {
+          while (commentBox.element.firstChild) {
+            parent.insertBefore(commentBox.element.firstChild, commentBox.element);
+          }
+          parent.removeChild(commentBox.element);
+        }
+      }
+      onClose();
+    };
+
+    return (
+      <div 
+        style={{
+          position: 'fixed',
+          top: `${y}px`,
+          left: `${x}px`,
+          zIndex: 1000,
+        }}
+        className="bg-white rounded-lg shadow-lg p-4 w-[300px]"
+      >
+        <textarea
+          ref={inputRef}
+          value={comment}
+          onChange={(e) => setComment(e.target.value)}
+          placeholder="Add your comment here..."
+          className="w-full h-24 p-2 border rounded-md mb-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+        <div className="flex justify-end space-x-2">
+          <button
+            onClick={handleCancel}
+            className="px-3 py-1 text-sm text-gray-600 hover:bg-gray-100 rounded"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={() => onSave(comment)}
+            className="px-3 py-1 text-sm text-white bg-blue-500 hover:bg-blue-600 rounded"
+          >
+            {isEditing ? 'Update' : 'Save'}
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  // Add the comment box save handler
+  const handleCommentSave = (comment) => {
+    const { highlightId, text, isEditing } = commentBox;
+    
+    setHighlights(prev => ({
+      ...prev,
+      [currentSlide.id]: {
+        ...(prev[currentSlide.id] || {}),
+        [highlightId]: {
+          text,
+          comment,
+          color: '#ffeb3b50'
+        }
+      }
+    }));
+
+    // Save to localStorage
+    const updatedHighlights = {
+      ...highlights,
+      [currentSlide.id]: {
+        ...(highlights[currentSlide.id] || {}),
+        [highlightId]: {
+          text,
+          comment,
+          color: '#ffeb3b50'
+        }
+      }
+    };
+    localStorage.setItem('slideHighlights', JSON.stringify(updatedHighlights));
+
+    setCommentBox({ visible: false, x: 0, y: 0, highlightId: null, text: '', isEditing: false });
+  };
+
+  // Add a new state for the highlight context menu
+  const [highlightContextMenu, setHighlightContextMenu] = useState({
+    visible: false,
+    x: 0,
+    y: 0,
+    highlightId: null,
+    text: '',
+    comment: ''
+  });
+
+  // Add the HighlightContextMenu component
+  const HighlightContextMenu = ({ x, y, onEdit, onDelete, onClose }) => {
+    const menuStyle = {
+      position: 'fixed',
+      top: `${y}px`,
+      left: `${x}px`,
+      backgroundColor: 'white',
+      borderRadius: '8px',
+      boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
+      padding: '8px',
+      zIndex: 1000,
+    };
+
+    return (
+      <div style={menuStyle} className="min-w-[120px]">
+        <button
+          onClick={onEdit}
+          className="w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left rounded"
+        >
+          Edit Comment
+        </button>
+        <button
+          onClick={onDelete}
+          className="w-full px-4 py-2 text-sm text-red-600 hover:bg-gray-100 text-left rounded"
+        >
+          Delete Highlight
+        </button>
+      </div>
+    );
+  };
+
+  // Modify the handleHighlight function in TextSelectionMenu
+  const handleHighlight = () => {
+    const selection = window.getSelection();
+    const text = selection?.toString().trim();
+    
+    if (text) {
+      const highlightId = Date.now().toString();
+      const range = selection.getRangeAt(0);
+      const highlightedContent = document.createElement('span');
+      highlightedContent.dataset.highlightId = highlightId;
+      highlightedContent.className = 'highlighted-text';
+      highlightedContent.style.backgroundColor = '#ffeb3b50';
+      highlightedContent.style.padding = '0 2px';
+      highlightedContent.style.borderRadius = '2px';
+      highlightedContent.style.cursor = 'pointer';
+
+      try {
+        range.surroundContents(highlightedContent);
+        
+        // Show comment box
+        setCommentBox({
+          visible: true,
+          x: x + 20,
+          y: y,
+          highlightId,
+          text,
+          isEditing: false,
+          element: highlightedContent
+        });
+
+        // Add click handler to the highlighted content
+        highlightedContent.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const comment = highlights[currentSlide.id]?.[highlightId]?.comment;
+          
+          setHighlightContextMenu({
+            visible: true,
+            x: e.clientX,
+            y: e.clientY,
+            highlightId,
+            text,
+            comment
+          });
+        });
+
+      } catch (error) {
+        console.error('Failed to highlight text:', error);
+      }
+    }
+    onClose();
+  };
+
+  // Add useEffect to handle existing highlights click events
+  useEffect(() => {
+    // Add click handlers to all existing highlights
+    const highlightedElements = document.querySelectorAll('.highlighted-text');
+    
+    highlightedElements.forEach(element => {
+      const highlightId = element.dataset.highlightId;
+      
+      element.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const comment = highlights[currentSlide.id]?.[highlightId]?.comment;
+        const text = element.textContent;
+        
+        setHighlightContextMenu({
+          visible: true,
+          x: e.clientX,
+          y: e.clientY,
+          highlightId,
+          text,
+          comment
+        });
+      });
     });
+
+    // Cleanup function
+    return () => {
+      highlightedElements.forEach(element => {
+        element.replaceWith(...element.childNodes);
+      });
+    };
+  }, [currentSlide, highlights]); // Add dependencies
+
+  // Add handler for deleting highlights
+  const handleDeleteHighlight = (highlightId) => {
+    // Remove the highlight from the DOM
+    const highlightedElement = document.querySelector(`[data-highlight-id="${highlightId}"]`);
+    if (highlightedElement) {
+      const parent = highlightedElement.parentNode;
+      while (highlightedElement.firstChild) {
+        parent.insertBefore(highlightedElement.firstChild, highlightedElement);
+      }
+      parent.removeChild(highlightedElement);
+    }
+
+    // Remove from state
+    setHighlights(prev => {
+      const newHighlights = { ...prev };
+      if (newHighlights[currentSlide.id]) {
+        delete newHighlights[currentSlide.id][highlightId];
+        if (Object.keys(newHighlights[currentSlide.id]).length === 0) {
+          delete newHighlights[currentSlide.id];
+        }
+      }
+      return newHighlights;
+    });
+
+    setHighlightContextMenu({ visible: false, x: 0, y: 0, highlightId: null, text: '', comment: '' });
   };
 
   return (
@@ -1085,9 +1407,15 @@ const EditorPage = () => {
         </div>
 
         {/* Canvas: Content area for the selected layout */}
-        <div className={`w-[60%] border p-4 flex m-auto items-center justify-center h-[80%] rounded-lg`} 
+        <div 
+          className={`w-[60%] border p-4 flex m-auto items-center justify-center h-[80%] rounded-lg`} 
           style={{ backgroundColor: "#f5f5f5" }}
           onContextMenu={handleContextMenu}
+          onClick={() => {
+            setContextMenu({ visible: false, x: 0, y: 0 });
+            setTextSelectionMenu({ visible: false, x: 0, y: 0 });
+            setHighlightContextMenu({ visible: false, x: 0, y: 0, highlightId: null, text: '', comment: '' });
+          }}
         >
           <div 
             className="w-[95%] bg-white border h-[90%] shadow-md hover:shadow-lg transition-all duration-300 ease-in-out"
@@ -1124,6 +1452,45 @@ const EditorPage = () => {
               options={dropdownOptions}
               onSelect={handleDropdownSelect}
               onClose={() => setContextMenu({ visible: false, x: 0, y: 0 })}
+            />
+          )}
+          
+          {textSelectionMenu.visible && (
+            <TextSelectionMenu
+              x={textSelectionMenu.x}
+              y={textSelectionMenu.y}
+              onClose={() => setTextSelectionMenu({ visible: false, x: 0, y: 0 })}
+            />
+          )}
+
+          {commentBox.visible && (
+            <CommentBox
+              x={commentBox.x}
+              y={commentBox.y}
+              onSave={handleCommentSave}
+              onClose={() => setCommentBox({ visible: false, x: 0, y: 0, highlightId: null, text: '', isEditing: false })}
+              initialComment={commentBox.isEditing ? highlights[currentSlide.id]?.[commentBox.highlightId]?.comment : ''}
+              isEditing={commentBox.isEditing}
+            />
+          )}
+
+          {highlightContextMenu.visible && (
+            <HighlightContextMenu
+              x={highlightContextMenu.x}
+              y={highlightContextMenu.y}
+              onEdit={() => {
+                setCommentBox({
+                  visible: true,
+                  x: highlightContextMenu.x,
+                  y: highlightContextMenu.y,
+                  highlightId: highlightContextMenu.highlightId,
+                  text: highlightContextMenu.text,
+                  isEditing: true
+                });
+                setHighlightContextMenu({ visible: false, x: 0, y: 0, highlightId: null, text: '', comment: '' });
+              }}
+              onDelete={() => handleDeleteHighlight(highlightContextMenu.highlightId)}
+              onClose={() => setHighlightContextMenu({ visible: false, x: 0, y: 0, highlightId: null, text: '', comment: '' })}
             />
           )}
         </div>
