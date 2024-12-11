@@ -928,7 +928,7 @@ const EditorPage = () => {
   return (
     <div className="h-screen w-full flex flex-col">
       {/* Toolbar */}
-      <div className="h-[10%] w-full flex items-center border-b-2 border-gray-300 justify-between px-4" style={{ backgroundColor: "#f5f5f5" }}>
+      <div className="h-[10%] w-full flex items-center border-b-2 border-gray-300 justify-between px-4">
         {/* First Div for Logo */}
         <div className="w-[10%]">
           <img
@@ -979,12 +979,11 @@ const EditorPage = () => {
       </div>
 
       {/* Main Content */}
-      <div className="flex flex-grow h-[80%] w-[100%]" style={{ backgroundColor: "#f5f5f5" }}>
+      <div className="flex flex-grow h-[80%] w-[100%]">
         <button
           className="absolute p-2 top-22 left-2 hover:shadow-md transition-all duration-200 rounded z-20"
-          style={{ backgroundColor: isSidebarOpen ? "#f5f5f5" : "#f5f5f5" }}
-          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#f5f5f5")}
-          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = isSidebarOpen ? "#f5f5f5" : "transparent")}
+          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "white")}
+          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = isSidebarOpen ? "#white" : "transparent")}
           onClick={() => setIsSidebarOpen(!isSidebarOpen)}
         >
           <img
@@ -995,9 +994,8 @@ const EditorPage = () => {
         </button>
         <button
           className="absolute p-2 top-22 right-2 hover:shadow-md transition-all duration-200 rounded z-20"
-          style={{ backgroundColor: isLayoutbarOpen ? "#f5f5f5" : "#f5f5f5" }}
-          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#f5f5f5")}
-          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = isLayoutbarOpen ? "#f5f5f5" : "transparent")}
+          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "white")}
+          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = isLayoutbarOpen ? "white" : "transparent")}
           onClick={() => setIsLayoutbarOpen(!isLayoutbarOpen)}
         >
           <img
@@ -1009,10 +1007,8 @@ const EditorPage = () => {
         {/* Sidebar 1: This will show the widgets directly */}
         <div className={`${isSidebarOpen ? "w-[250px] p-4" : "w-0 p-0"
           } transition-all duration-300 overflow-hidden border-r-2 pt-0 border-gray-300 overflow-y-auto`} 
-          style={{ backgroundColor: "#f5f5f5" }}
         >
           <h3 className="text-md font-semibold text-right sticky top-0 z-10 h-[5%] p-2" 
-            style={{ backgroundColor: "#f5f5f5" }}
           >
             Slide Selector
           </h3>
@@ -1128,11 +1124,9 @@ const EditorPage = () => {
 
         {/* Layout Selector: Shows all layouts of the selected slide */}
         <div className={`${isLayoutbarOpen ? "w-[350px] p-4 pt-0" : "w-0 p-0"
-          } transition-all duration-300 overflow-y-auto border-l-2 border-gray-300`} 
-          style={{ backgroundColor: "#f5f5f5" }}
+          } transition-all duration-300 overflow-y-auto border-l-2 border-gray-300`}
         >
-          <h3 className="text-md font-semibold sticky top-0 h-[5%] z-10 p-2" 
-            style={{ backgroundColor: "#f5f5f5" }}
+          <h3 className="text-md font-semibold sticky top-0 h-[5%] z-10 p-2"
           >
             Layout Selector
           </h3>
