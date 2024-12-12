@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import DynamicRichTextEditor from './DynamicRichTextEditor';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faTrash } from '@fortawesome/free-solid-svg-icons';
 
 interface EditableTextAreaProps {
   initialContent?: string;
   onSave?: (content: string) => void;
+  onDelete?: () => void;
   className?: string;
   placeholder?: string;
   readOnly?: boolean;
@@ -12,6 +15,7 @@ interface EditableTextAreaProps {
 const EditableTextArea: React.FC<EditableTextAreaProps> = ({
   initialContent = '',
   onSave,
+  onDelete,
   className = '',
   placeholder = 'Click to add text...',
   readOnly = false
@@ -84,15 +88,31 @@ const EditableTextArea: React.FC<EditableTextAreaProps> = ({
   }
 
   return (
-    <div
-      className={`cursor-text p-4 rounded-lg border border-gray-200 hover:border-gray-300 
-        transition-colors duration-200 ${className}`}
-      onClick={() => setIsEditing(true)}
-    >
-      {content ? (
-        <div dangerouslySetInnerHTML={{ __html: content }} />
-      ) : (
-        <p className="text-gray-400">{placeholder}</p>
+    <div className="relative group">
+      <div
+        className={`cursor-text p-4 pr-12 rounded-lg border border-gray-200 hover:border-gray-300 
+          transition-colors duration-200 ${className}`}
+        onClick={() => setIsEditing(true)}
+      >
+        {content ? (
+          <div dangerouslySetInnerHTML={{ __html: content }} />
+        ) : (
+          <p className="text-gray-400">{placeholder}</p>
+        )}
+      </div>
+      {onDelete && content && (
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete();
+          }}
+          className="absolute top-2 right-2 text-red-500 hover:text-red-700 p-2 
+            opacity-0 group-hover:opacity-100 transition-opacity duration-200
+            bg-white rounded-full shadow-sm hover:shadow-md"
+          title="Delete comment"
+        >
+          <FontAwesomeIcon icon={faTrash} size="sm" />
+        </button>
       )}
     </div>
   );

@@ -105,6 +105,7 @@ export const PortfolioAllocationVerticalLayoutWithTextArea = ({
     const width = containerSize.width;
     const router = useRouter();
     const isReadOnly = router.pathname.includes('/dashboard');
+    const [key, setKey] = useState(0);
 
     let padding = "p-4";
     let fontSize = "text-base";
@@ -142,10 +143,15 @@ export const PortfolioAllocationVerticalLayoutWithTextArea = ({
                     <div className="w-[90%] mt-4 h-[75%] pl-4">
                         <h3 className="text-lg font-semibold mb-2">Comments</h3>
                         <PersistentEditableTextArea
+                            key={key}
                             storageKey="portfolioChartComment"
                             className="h-[100%] w-[100%]"
                             placeholder="Add chart comments here..."
                             readOnly={isReadOnly}
+                            onDelete={() => {
+                                localStorage.removeItem('portfolioChartComment');
+                                setKey(prev => prev + 1);
+                            }}
                         />
                     </div>
                 </div>

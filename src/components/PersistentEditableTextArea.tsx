@@ -7,6 +7,7 @@ interface PersistentEditableTextAreaProps {
   placeholder?: string;
   readOnly?: boolean;
   onSave?: (content: string) => void;
+  onDelete?: () => void;
 }
 
 const PersistentEditableTextArea: React.FC<PersistentEditableTextAreaProps> = ({
@@ -14,7 +15,8 @@ const PersistentEditableTextArea: React.FC<PersistentEditableTextAreaProps> = ({
   className = '',
   placeholder,
   readOnly = false,
-  onSave
+  onSave,
+  onDelete
 }) => {
   const [content, setContent] = useState('');
 
@@ -44,6 +46,13 @@ const PersistentEditableTextArea: React.FC<PersistentEditableTextAreaProps> = ({
       className={className}
       placeholder={placeholder}
       readOnly={readOnly}
+      onDelete={() => {
+        localStorage.removeItem(storageKey);
+        setContent('');
+        if (onDelete) {
+          onDelete();
+        }
+      }}
     />
   );
 };
