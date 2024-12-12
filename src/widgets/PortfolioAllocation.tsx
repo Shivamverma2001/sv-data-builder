@@ -1,5 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { PortfolioAllocationHorizontalLayout, PortfolioAllocationVerticalLayout, PortfolioAllocationVerticalLayoutWithTextArea } from "@/layouts/PortfolioAllocationLayouts";
+import EditableTextArea from '@/components/EditableTextArea';
+import { useRouter } from 'next/router';
+
 interface PortfolioAllocationProps {
   layout: 'horizontal' | 'vertical' | 'verticalWithTextArea';
   backgroundColor?: string;
@@ -12,10 +15,13 @@ const PortfolioAllocation: React.FC<PortfolioAllocationProps> = ({
   backgroundImage
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
   const [containerSize, setContainerSize] = useState<{ width: number; height: number }>({
     width: 0,
     height: 0,
   });
+
+  const isReadOnly = router.pathname.includes('/dashboard');
 
   const backgroundStyle = React.useMemo(() => {
     if (backgroundColor) {
@@ -66,7 +72,10 @@ const PortfolioAllocation: React.FC<PortfolioAllocationProps> = ({
         <PortfolioAllocationVerticalLayout containerSize={containerSize} />
       ),
       verticalWithTextArea: (
-        <PortfolioAllocationVerticalLayoutWithTextArea containerSize={containerSize} />
+        <PortfolioAllocationVerticalLayoutWithTextArea 
+          containerSize={containerSize} 
+          readOnly={isReadOnly}
+        />
       ),
     };
 
@@ -79,7 +88,7 @@ const PortfolioAllocation: React.FC<PortfolioAllocationProps> = ({
       className="h-full w-full relative"
       style={backgroundStyle}
     >
-        {renderLayout()}
+      {renderLayout()}
     </div>
   );
 };

@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import ReactQuill from 'react-quill';
-import 'react-quill/dist/quill.snow.css';
+import RichTextEditor from './RichTextEditor';
 
 interface TextEditorProps {
   initialContent: string;
@@ -10,22 +9,6 @@ interface TextEditorProps {
 
 const TextEditor: React.FC<TextEditorProps> = ({ initialContent, onSave, onClose }) => {
   const [content, setContent] = useState(initialContent);
-
-  const modules = {
-    toolbar: [
-      ['bold', 'italic', 'underline'],
-      [{ 'color': [] }, { 'background': [] }],
-      [{ 'align': [] }],
-      [{ 'size': ['small', false, 'large', 'huge'] }],
-      ['clean']
-    ],
-  };
-
-  const formats = [
-    'bold', 'italic', 'underline',
-    'color', 'background',
-    'align', 'size',
-  ];
 
   return (
     <div className="fixed inset-0 flex items-center justify-center z-50">
@@ -42,13 +25,9 @@ const TextEditor: React.FC<TextEditorProps> = ({ initialContent, onSave, onClose
         </div>
 
         <div className="h-[400px] mb-4">
-          <ReactQuill
-            theme="snow"
+          <RichTextEditor
             value={content}
             onChange={setContent}
-            modules={modules}
-            formats={formats}
-            className="h-[320px]"
           />
         </div>
 

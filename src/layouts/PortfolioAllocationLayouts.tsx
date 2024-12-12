@@ -3,7 +3,10 @@ import React from 'react';
 import DataTableDemo from '../components/ui/DataTableDemo'; // Replace with your table component
 import AreaChartDemo from '@/components/ui/AreaChartDemo';
 import { useState, useEffect } from 'react';
-import TextEditor from '@/components/TextEditor';
+import RichTextEditor from '@/components/RichTextEditor';
+import EditableTextArea from '@/components/EditableTextArea';
+import PersistentEditableTextArea from '@/components/PersistentEditableTextArea';
+import { useRouter } from 'next/router';
 
 export const PortfolioAllocationHorizontalLayout = ({
     containerSize,
@@ -94,23 +97,14 @@ export const PortfolioAllocationVerticalLayout = ({
 
 export const PortfolioAllocationVerticalLayoutWithTextArea = ({
     containerSize,
+    readOnly = false
 }: {
     containerSize: { width: number; height: number };
+    readOnly?: boolean;
 }) => {
     const width = containerSize.width;
-    const [comment, setComment] = useState('');
-    const [isEditorOpen, setIsEditorOpen] = useState(false);
-    
-    useEffect(() => {
-        const savedComment = localStorage.getItem('portfolioAreaComment');
-        if (savedComment) {
-            setComment(savedComment);
-        }
-    }, []);
-    
-    useEffect(() => {
-        localStorage.setItem('portfolioAreaComment', comment);
-    }, [comment]);
+    const router = useRouter();
+    const isReadOnly = router.pathname.includes('/dashboard');
 
     let padding = "p-4";
     let fontSize = "text-base";
@@ -139,39 +133,23 @@ export const PortfolioAllocationVerticalLayoutWithTextArea = ({
                     <DataTableDemo containerSize={containerSize} />
                 </div>
             </div>
-            <div className={`w-full h-[50%] mb-1 flex flex-col gap-4`}>
+            <div className={`w-full h-[50%] flex flex-col gap-4`}>
                 <div className="w-[100%] h-[50%]">
                     <AreaChartDemo containerSize={{
                         ...containerSize,
                         width: containerSize.width * 0.7
                     }} />
-                </div>
-                <div className="h-[50%] flex flex-col">
-                    <h3 className="text-lg font-semibold mb-2">Comments</h3>
-                    <div
-                        onClick={() => setIsEditorOpen(true)}
-                        className="flex-1 w-full p-3 border rounded-lg bg-white shadow-inner resize-none 
-                            focus:outline-none focus:ring-2 focus:ring-blue-500 overflow-auto cursor-text
-                            text-sm hover:shadow-md transition-shadow duration-200"
-                    >
-                        {comment ? (
-                            <div dangerouslySetInnerHTML={{ __html: comment }} />
-                        ) : (
-                            <p className="text-gray-400 text-sm">Add your comments here...</p>
-                        )}
+                    <div className="w-[90%] mt-4 h-[75%] pl-4">
+                        <h3 className="text-lg font-semibold mb-2">Comments</h3>
+                        <PersistentEditableTextArea
+                            storageKey="portfolioChartComment"
+                            className="h-[100%] w-[100%]"
+                            placeholder="Add chart comments here..."
+                            readOnly={isReadOnly}
+                        />
                     </div>
                 </div>
             </div>
-            {isEditorOpen && (
-                <TextEditor
-                    initialContent={comment}
-                    onSave={(newContent) => {
-                        setComment(newContent);
-                        localStorage.setItem('portfolioAreaComment', newContent);
-                    }}
-                    onClose={() => setIsEditorOpen(false)}
-                />
-            )}
         </div>
     );
 };
