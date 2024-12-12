@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
-import { PortfolioAllocationHorizontalLayout, PortfolioAllocationVerticalLayout } from "@/layouts/PortfolioAllocationLayouts";
+import { PortfolioAllocationHorizontalLayout, PortfolioAllocationVerticalLayout, PortfolioAllocationVerticalLayoutWithTextArea } from "@/layouts/PortfolioAllocationLayouts";
 interface PortfolioAllocationProps {
-  layout: 'horizontal' | 'vertical';
+  layout: 'horizontal' | 'vertical' | 'verticalWithTextArea';
   backgroundColor?: string;
   backgroundImage?: string;
 }
@@ -58,12 +58,15 @@ const PortfolioAllocation: React.FC<PortfolioAllocationProps> = ({
   }, []);
 
   const renderLayout = () => {
-    const layouts: Record<'horizontal' | 'vertical', JSX.Element> = {
+    const layouts: Record<'horizontal' | 'vertical' | 'verticalWithTextArea', JSX.Element> = {
       horizontal: (
         <PortfolioAllocationHorizontalLayout containerSize={containerSize} />
       ),
       vertical: (
         <PortfolioAllocationVerticalLayout containerSize={containerSize} />
+      ),
+      verticalWithTextArea: (
+        <PortfolioAllocationVerticalLayoutWithTextArea containerSize={containerSize} />
       ),
     };
 

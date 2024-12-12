@@ -217,6 +217,7 @@ const EditorPage = () => {
       layouts: [
         { layout: "horizontal", previewImage: "/previewLayouts/PortfolioAllocationLayouts/PortfolioAllocationPreviewLayout1.png", elements: [{ id: "portfolio-allocation", type: "widget", widgetType: "portfolioAllocation" }] },
         { layout: "vertical", previewImage: "/previewLayouts/PortfolioAllocationLayouts/PortfolioAllocationPreviewLayout2.png", elements: [{ id: "portfolio-allocation-2", type: "widget", widgetType: "portfolioAllocation" }] },
+        { layout: "verticalWithTextArea", previewImage: "/previewLayouts/PortfolioAllocationLayouts/PortfolioAllocationPreviewLayout3.png", elements: [{ id: "portfolio-allocation-3", type: "widget", widgetType: "portfolioAllocation" }] },
       ],
     },
     {
