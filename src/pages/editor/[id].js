@@ -7,7 +7,6 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTrashAlt } from '@fortawesome/free-solid-svg-icons';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { StrictMode } from 'react';
-import DraggableTextBox from '@/components/DraggableTextBox';
 
 import { 
   Dialog,
@@ -343,18 +342,6 @@ const EditorPage = () => {
               backgroundPosition: 'center',
             }}
           >
-            {/* Text boxes will be positioned relative to this div */}
-            {textBoxes[currentSlide.id]?.map((textBox) => (
-              <DraggableTextBox
-                key={textBox.id}
-                id={textBox.id}
-                initialText={textBox.text}
-                position={textBox.position}
-                onDelete={(id) => handleDeleteTextBox(currentSlide.id, id)}
-                onTextChange={(newText) => handleTextBoxContentChange(currentSlide.id, textBox.id, newText)}
-                onPositionChange={(newPosition) => handleTextBoxPositionChange(currentSlide.id, textBox.id, newPosition)}
-              />
-            ))}
           </div>
         );
         case 'highlight':
@@ -572,12 +559,6 @@ const EditorPage = () => {
         { label: "Cover 3", value: "coverimage:/coverImage3.png", preview: "/coverImage3.png" },
       ]
     },
-    {
-      category: "Text Tools",
-      items: [
-        { label: "Add Text Box", value: "textbox:add", preview: "/textbox-icon.png" },
-      ]
-    }
   ];
 
   // Add new state for text selection menu
@@ -778,29 +759,6 @@ const EditorPage = () => {
             )
           );
           console.log("Current Slides:", currentSlides);
-        }
-        break;
-        case 'textbox':
-          if (currentSlide) {
-            const newTextBox = {
-              id: `textbox-${Date.now()}`,
-              text: '',
-              position: { x: 100, y: 100 }  // Add default position
-            };
-            
-            setTextBoxes(prev => {
-              const updatedTextBoxes = {
-                ...prev,
-                [currentSlide.id]: [...(prev[currentSlide.id] || []), newTextBox]
-              };
-              return updatedTextBoxes;
-            });
-          }
-          break;
-      case 'highlight':
-        if (val === 'start') {
-          setIsHighlighting(true);
-          document.body.style.cursor = 'text';
         }
         break;
       default:
