@@ -6,19 +6,71 @@ import PortfolioAllocation from "../../widgets/PortfolioAllocation";
 import CoverSlide from '../../widgets/CoverSlide';
 import PerformancePreview from "../../widgets/PerformancePreview";
 
-const DashboardView = () => {
-  const router = useRouter();
-  const [globalFont, setGlobalFont] = useState("Raleway");
-  const [currentSlide, setCurrentSlide] = useState(null);
-  const [currentSlides, setCurrentSlides] = useState([]);
-  const [textBoxes, setTextBoxes] = useState({});
-  const [slideLayouts, setSlideLayouts] = useState({});
-  const [highlights, setHighlights] = useState({});
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const [isFullscreen, setIsFullscreen] = useState(false);
-  const canvasRef = useRef(null);
+interface Slide {
+  id: string;
+  layouts: {
+    layout: string;
+    backgroundColor?: string;
+    backgroundImage?: string;
+    previewImage?: string;
+    elements?: {
+      id: string;
+      type: string;
+      widgetType?: string;
+      title?: string;
+    }[];
+  }[];
+}
 
-  // Load saved data from localStorage
+interface Highlight {
+  text: string;
+  color: string;
+  comment: string;
+}
+
+interface HighlightMap {
+  [key: string]: { [key: string]: Highlight };
+}
+
+interface TextBox {
+  id: string;
+  text: string;
+  position: { x: number; y: number };
+}
+
+interface TextBoxMap {
+  [key: string]: TextBox[];
+}
+
+interface LayoutMap {
+  [key: string]: string;
+}
+
+const NavigationButtons: React.FC = () => {
+  return (
+    <div className="fixed z-50 bottom-6 left-1/2 transform -translate-x-1/2 flex space-x-4">
+      <button className="p-3 rounded-full bg-white shadow-lg">
+        <FontAwesomeIcon icon={faChevronLeft} />
+      </button>
+      <button className="p-3 rounded-full bg-white shadow-lg">
+        <FontAwesomeIcon icon={faChevronRight} />
+      </button>
+    </div>
+  );
+};
+
+const DashboardView: React.FC = () => {
+  const router = useRouter();
+  const [globalFont, setGlobalFont] = useState<string>("Raleway");
+  const [currentSlide, setCurrentSlide] = useState<Slide | null>(null);
+  const [currentSlides, setCurrentSlides] = useState<Slide[]>([]);
+  const [textBoxes, setTextBoxes] = useState<TextBoxMap>({});
+  const [slideLayouts, setSlideLayouts] = useState<LayoutMap>({});
+  const [highlights, setHighlights] = useState<HighlightMap>({});
+  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const canvasRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     const savedFont = localStorage.getItem('globalFont');
     const savedSlides = localStorage.getItem('currentSlides');
@@ -28,23 +80,22 @@ const DashboardView = () => {
 
     if (savedFont) setGlobalFont(savedFont);
     if (savedSlides) {
-      const parsedSlides = JSON.parse(savedSlides);
+      const parsedSlides: Slide[] = JSON.parse(savedSlides);
       setCurrentSlides(parsedSlides);
       setCurrentSlide(parsedSlides[0] || null);
     }
     if (savedTextBoxes) setTextBoxes(JSON.parse(savedTextBoxes));
     if (savedLayouts) {
       try {
-        const parsedLayouts = JSON.parse(savedLayouts);
+        const parsedLayouts: LayoutMap = JSON.parse(savedLayouts);
         setSlideLayouts(parsedLayouts);
       } catch (error) {
         console.error('Error parsing layouts:', error);
-        // If no saved layouts, use first layout of each slide as default
         if (currentSlides.length > 0) {
           const defaultLayouts = currentSlides.reduce((acc, slide) => {
             acc[slide.id] = slide.layouts[0].layout;
             return acc;
-          }, {});
+          }, {} as LayoutMap);
           setSlideLayouts(defaultLayouts);
         }
       }
@@ -54,14 +105,10 @@ const DashboardView = () => {
     }
   }, []);
 
-  // Add useEffect to apply highlights when slide changes
   useEffect(() => {
     if (!currentSlide) return;
 
-    // Get highlights for current slide
     const slideHighlights = highlights[currentSlide.id] || {};
-    
-    // Apply each highlight
     Object.entries(slideHighlights).forEach(([highlightId, highlight]) => {
       const textNodes = document.evaluate(
         `//text()[contains(., '${highlight.text}')]`,
@@ -72,7 +119,7 @@ const DashboardView = () => {
       );
 
       for (let i = 0; i < textNodes.snapshotLength; i++) {
-        const textNode = textNodes.snapshotItem(i);
+        const textNode = textNodes.snapshotItem(i) as Text;
         const span = document.createElement('span');
         span.dataset.highlightId = highlightId;
         span.className = 'highlighted-text';
@@ -80,7 +127,6 @@ const DashboardView = () => {
         span.style.padding = '0 2px';
         span.style.borderRadius = '2px';
 
-        // Add hover functionality for tooltip (read-only)
         span.addEventListener('mouseenter', () => {
           const tooltip = document.createElement('div');
           const tooltipId = `tooltip-${Date.now()}`;
@@ -93,11 +139,11 @@ const DashboardView = () => {
           tooltip.style.borderRadius = '4px';
           tooltip.style.boxShadow = '0 2px 4px rgba(0,0,0,0.1)';
           tooltip.style.zIndex = '1000';
-          
+
           const rect = span.getBoundingClientRect();
           tooltip.style.left = `${rect.left}px`;
           tooltip.style.top = `${rect.bottom + 8}px`;
-          
+
           document.body.appendChild(tooltip);
           span.dataset.tooltipId = tooltipId;
         });
@@ -117,14 +163,13 @@ const DashboardView = () => {
     });
   }, [currentSlide, highlights]);
 
-  // Function to render widgets
-  const renderWidget = (widget, renderLayout) => {
+  const renderWidget = (widget: any, renderLayout: string) => {
     const currentLayoutObj = currentSlide?.layouts.find(l => l.layout === renderLayout);
-    
+
     switch (widget.widgetType) {
       case "portfolioAllocation":
         return <PortfolioAllocation 
-          layout={renderLayout}
+          layout={renderLayout as "horizontal" | "vertical" | "verticalWithTextArea"}
           backgroundColor={currentLayoutObj?.backgroundColor}
           backgroundImage={currentLayoutObj?.backgroundImage}
         />;
@@ -132,18 +177,18 @@ const DashboardView = () => {
         return <CoverSlide 
           backgroundImage={currentLayoutObj?.backgroundImage}
           backgroundColor={currentLayoutObj?.backgroundColor}
-          layout={renderLayout} 
+          layout={renderLayout as "horizontal" | "vertical" | "horizontalReverse"} 
         />;
       case "performancePreview":
         return <PerformancePreview 
-          layout={renderLayout}
+          layout={renderLayout as "horizontal" | "vertical" | "horizontalReverse" | "verticalReverse"}
           backgroundColor={currentLayoutObj?.backgroundColor}
           backgroundImage={currentLayoutObj?.backgroundImage}
         />;
       case "blank":
         return (
           <div 
-            className="w-full h-full relative" // Add relative positioning
+            className="w-full h-full relative"
             style={{
               backgroundColor: currentLayoutObj?.backgroundColor,
               backgroundImage: currentLayoutObj?.backgroundImage ? `url(${currentLayoutObj.backgroundImage})` : undefined,
@@ -151,8 +196,7 @@ const DashboardView = () => {
               backgroundPosition: 'center',
             }}
           >
-            {/* Text boxes will be positioned relative to this div */}
-            {textBoxes[currentSlide.id]?.map((textBox) => (
+            {textBoxes[currentSlide?.id || ""]?.map((textBox) => (
               <ReadOnlyTextBox
                 key={textBox.id}
                 text={textBox.text}
@@ -166,8 +210,7 @@ const DashboardView = () => {
     }
   };
 
-  // Create a ReadOnlyTextBox component inside DashboardView
-  const ReadOnlyTextBox = ({ text, position }) => {
+  const ReadOnlyTextBox: React.FC<{ text: string; position: { x: number; y: number } }> = ({ text, position }) => {
     return (
       <div 
         className="absolute p-3 bg-white border border-gray-200 rounded-lg shadow-sm"
@@ -191,108 +234,12 @@ const DashboardView = () => {
     );
   };
 
-  // Handle fullscreen changes
-  useEffect(() => {
-    const handleFullscreenChange = () => {
-      setIsFullscreen(document.fullscreenElement !== null);
-    };
-
-    document.addEventListener('fullscreenchange', handleFullscreenChange);
-    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
-  }, []);
-
-  // Handle escape key
-  useEffect(() => {
-    const handleEscKey = (event) => {
-      if (event.key === 'Escape' && isFullscreen) {
-        document.exitFullscreen();
-      }
-    };
-
-    document.addEventListener('keydown', handleEscKey);
-    return () => document.removeEventListener('keydown', handleEscKey);
-  }, [isFullscreen]);
-
-  // Toggle fullscreen
   const toggleFullscreen = () => {
     if (!isFullscreen) {
-      canvasRef.current.requestFullscreen();
+      canvasRef.current?.requestFullscreen();
     } else {
       document.exitFullscreen();
     }
-  };
-
-  // Handle keyboard navigation in fullscreen
-  useEffect(() => {
-    const handleKeyPress = (event) => {
-      if (!isFullscreen) return;
-
-      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-        event.preventDefault();
-        
-        const currentIndex = currentSlides.findIndex(slide => slide.id === currentSlide?.id);
-        if (currentIndex === -1) return;
-
-        let nextIndex;
-        if (event.key === 'ArrowRight') {
-          // Go to next slide, or stay at last slide
-          nextIndex = Math.min(currentIndex + 1, currentSlides.length - 1);
-        } else {
-          // Go to previous slide, or stay at first slide
-          nextIndex = Math.max(currentIndex - 1, 0);
-        }
-
-        setCurrentSlide(currentSlides[nextIndex]);
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyPress);
-    return () => document.removeEventListener('keydown', handleKeyPress);
-  }, [isFullscreen, currentSlide, currentSlides]);
-
-  // Optional: Add navigation buttons in fullscreen mode
-  const NavigationButtons = () => {
-    if (!isFullscreen) return null;
-
-    const currentIndex = currentSlides.findIndex(slide => slide.id === currentSlide?.id);
-    
-    return (
-      <>
-        {/* Previous Button */}
-        <button
-          onClick={() => setCurrentSlide(currentSlides[Math.max(currentIndex - 1, 0)])}
-          disabled={currentIndex === 0}
-          className={`
-            fixed left-6 top-1/2 -translate-y-1/2 p-3
-            rounded-full bg-white shadow-lg hover:shadow-xl
-            transition-all duration-200 z-50
-            ${currentIndex === 0 ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-50'}
-          `}
-        >
-          <FontAwesomeIcon 
-            icon={faChevronLeft}
-            className="w-5 h-5 text-gray-600"
-          />
-        </button>
-
-        {/* Next Button */}
-        <button
-          onClick={() => setCurrentSlide(currentSlides[Math.min(currentIndex + 1, currentSlides.length - 1)])}
-          disabled={currentIndex === currentSlides.length - 1}
-          className={`
-            fixed right-6 top-1/2 -translate-y-1/2 p-3
-            rounded-full bg-white shadow-lg hover:shadow-xl
-            transition-all duration-200 z-50
-            ${currentIndex === currentSlides.length - 1 ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-50'}
-          `}
-        >
-          <FontAwesomeIcon 
-            icon={faChevronRight}
-            className="w-5 h-5 text-gray-600"
-          />
-        </button>
-      </>
-    );
   };
 
   return (
@@ -441,6 +388,7 @@ const DashboardView = () => {
       </div>
     </div>
   );
+
 };
 
-export default DashboardView; 
+export default DashboardView;
