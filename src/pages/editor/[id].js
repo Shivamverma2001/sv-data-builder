@@ -17,6 +17,9 @@ import {
 } from "@/components/ui/dialog"; // Add these imports
 import DropDownDemo from "../../components/ui/DropDownDemo";
 import ContextMenu from "@/components/ui/ContextMenu";
+import slides from "../../data/slides";
+import dropdownOptions from "../../config/dropdownOptions";
+import { handleDropdownSelect as dropdownHandler } from '@/utils/dropdownHandlers';
 
 
 // Create a memoized slide item component
@@ -194,58 +197,7 @@ const EditorPage = () => {
       return updatedTextBoxes;
     });
   };
-  // List of slides with different elements including widgets
   
-  const slides = [
-    {
-      id: 1,
-      title: "Cover Slide",
-      content: "Cover Slide",
-      filterKey: "coverSlide",
-      layouts: [
-        { layout: "horizontal", backgroundImage: "/coverImage1.png", previewImage: "/previewLayouts/CoverSlideLayoutPreview/CoverSlideLayout2.png", elements: [{ id: "cover-slide-1", type: "widget", widgetType: "coverSlide" }] },
-        { layout: "vertical", backgroundImage: "/coverImage1.png", previewImage: "/previewLayouts/CoverSlideLayoutPreview/CoverSlideLayout1.png", elements: [{ id: "cover-slide-2", type: "widget", widgetType: "coverSlide" }] },
-        { layout: "horizontalReverse", backgroundImage: "/coverImage1.png", previewImage: "/previewLayouts/CoverSlideLayoutPreview/CoverSlideLayout3.png", elements: [{ id: "cover-slide-3", type: "widget", widgetType: "coverSlide" }] },
-      ],
-    },
-    {
-      id: 2,
-      title: "Portfolio Allocation Widget",
-      content: "This is the content of the slide.",
-      filterKey: "portfolioAllocation",
-      layouts: [
-        { layout: "horizontal", previewImage: "/previewLayouts/PortfolioAllocationLayouts/PortfolioAllocationPreviewLayout1.png", elements: [{ id: "portfolio-allocation", type: "widget", widgetType: "portfolioAllocation" }] },
-        { layout: "vertical", previewImage: "/previewLayouts/PortfolioAllocationLayouts/PortfolioAllocationPreviewLayout2.png", elements: [{ id: "portfolio-allocation-2", type: "widget", widgetType: "portfolioAllocation" }] },
-        { layout: "verticalWithTextArea", previewImage: "/previewLayouts/PortfolioAllocationLayouts/PortfolioAllocationPreviewLayout3.png", elements: [{ id: "portfolio-allocation-3", type: "widget", widgetType: "portfolioAllocation" }] },
-      ],
-    },
-    {
-      id: 3,
-      title: "Performance Review",
-      content: "This is the content of the slide.",
-      filterKey: "performanceReview",
-      layouts: [
-        { layout: "horizontal", previewImage: "/previewLayouts/PerformancePreviewLayouts/PerformancePreviewLayout1.png", elements: [{ id: "performance-review-1", type: "widget", widgetType: "performancePreview" }] },
-        { layout: "vertical", previewImage: "/previewLayouts/PerformancePreviewLayouts/PerformancePreviewLayout2.png", elements: [{ id: "performance-review-2", type: "widget", widgetType: "performancePreview" }] },
-        { layout: "horizontalReverse", previewImage: "/previewLayouts/PerformancePreviewLayouts/PerformancePreviewLayout3.png", elements: [{ id: "performance-review-3", type: "widget", widgetType: "performancePreview" }] },
-        { layout: "verticalReverse", previewImage: "/previewLayouts/PerformancePreviewLayouts/PerformancePreviewLayout4.png", elements: [{ id: "performance-review-4", type: "widget", widgetType: "performancePreview" }] },
-      ],
-    },
-    {
-      id: 4,
-      title: "Blank Slide",
-      content: "Blank Slide",
-      filterKey: "blankSlide",
-      layouts: [
-        { 
-          layout: "blank", 
-          previewImage: "/previewLayouts/BlankSlideLayout.png",
-          elements: [{ id: "blank-slide", type: "widget", widgetType: "blank" }] 
-        }
-      ],
-    },
-  ];
-
   // State to manage the currently selected slide
   const [currentSlide, setCurrentSlide] = useState(null);
   const [currentSlides, setCurrentSlides] = useState([]);
@@ -510,57 +462,6 @@ const EditorPage = () => {
     </div>
   );
 
-
-  // Add these options arrays
-  const dropdownOptions = [
-    {
-      category: "Font",
-      items: [
-        { 
-          label: "Arial", 
-          value: "font:Arial", 
-          preview: "/fonts/Arial.png"
-        },
-        { 
-          label: "Times New Roman", 
-          value: "font:Times New Roman", 
-          preview: "/fonts/timesNewRoman.jpeg"
-        },
-        { 
-          label: "Raleway", 
-          value: "font:Raleway", 
-          preview: "/fonts/Raleway.png"
-        },
-      ]
-    },
-    {
-      category: "Background Color",
-      items: [
-        { label: "White", value: "bgcolor:#ffffff", preview: "#ffffff" },
-        { label: "Light Gray", value: "bgcolor:#f5f5f5", preview: "#f5f5f5" },
-        { label: "Light Blue", value: "bgcolor:#e3f2fd", preview: "#e3f2fd" },
-      ]
-    },
-    {
-      category: "Background Image",
-      items: [
-        { label: "Image 1", value: "bgimage:/coverImage1.png", preview: "/coverImage1.png" },
-        { label: "Image 2", value: "bgimage:/coverImage2.png", preview: "/coverImage2.png" },
-        { label: "Image 3", value: "bgimage:/coverImage3.png", preview: "/coverImage3.png" },
-        { label: "Image 4", value: "bgimage:/coverImage4.webp", preview: "/coverImage4.webp" },
-        { label: "Image 5", value: "bgimage:/coverImage5.webp", preview: "/coverImage5.webp" },
-      ]
-    },
-    {
-      category: "Cover Image",
-      items: [
-        { label: "Cover 1", value: "coverimage:/coverImage1.png", preview: "/coverImage1.png" },
-        { label: "Cover 2", value: "coverimage:/coverImage2.png", preview: "/coverImage2.png" },
-        { label: "Cover 3", value: "coverimage:/coverImage3.png", preview: "/coverImage3.png" },
-      ]
-    },
-  ];
-
   // Add new state for text selection menu
   const [textSelectionMenu, setTextSelectionMenu] = useState({ visible: false, x: 0, y: 0 });
 
@@ -673,97 +574,14 @@ const EditorPage = () => {
   const handleDropdownSelect = (value) => {
     const [type, val] = value.split(':');
     
-    switch(type) {
-      case 'font':
-        setGlobalFont(val);
-        break;
-      case 'bgcolor':
-        // When setting background color, clear background image
-        setCurrentSlides(prevSlides => 
-          prevSlides.map(slide => ({
-            ...slide,
-            layouts: slide.layouts.map(layout => ({
-              ...layout,
-              backgroundColor: val,
-              backgroundImage: undefined // Clear background image
-            }))
-          }))
-        );
-
-        if (currentSlide) {
-          setCurrentSlide(prevSlide => ({
-            ...prevSlide,
-            layouts: prevSlide.layouts.map(layout => ({
-              ...layout,
-              backgroundColor: val,
-              backgroundImage: undefined // Clear background image
-            }))
-          }));
-        }
-        break;
-      case 'bgimage':
-        // When setting background image, clear background color
-        const newBackgroundImage = val.startsWith('/') ? val : `/${val}`;
-        
-        setCurrentSlides(prevSlides => 
-          prevSlides.map(slide => {
-            if (slide.filterKey !== 'coverSlide') {
-              return {
-                ...slide,
-                layouts: slide.layouts.map(layout => ({
-                  ...layout,
-                  backgroundImage: newBackgroundImage,
-                  backgroundColor: undefined // Clear background color
-                }))
-              };
-            }
-            return slide;
-          })
-        );
-
-        if (currentSlide && currentSlide.filterKey !== 'coverSlide') {
-          setCurrentSlide(prevSlide => ({
-            ...prevSlide,
-            layouts: prevSlide.layouts.map(layout => ({
-              ...layout,
-              backgroundImage: newBackgroundImage,
-              backgroundColor: undefined // Clear background color
-            }))
-          }));
-        }
-        break;
-      case 'coverimage':
-        if (currentSlide && currentSlide.filterKey === 'coverSlide') {
-          console.log("Updating cover image to:", val);
-          
-          // Create new layouts with updated background image
-          const updatedLayouts = currentSlide.layouts.map(layout => ({
-            ...layout,
-            backgroundImage: val
-          }));
-          console.log("Updated Layouts:", updatedLayouts);
-          
-
-          // Create new slide with updated layouts
-          const updatedSlide = {
-            ...currentSlide,
-            layouts: updatedLayouts
-          };
-          console.log("Updated Slide:", updatedSlide);
-
-          // Update both states at once
-          setCurrentSlide(updatedSlide);
-          setCurrentSlides(prevSlides => 
-            prevSlides.map(slide => 
-              slide.filterKey === 'coverSlide' ? updatedSlide : slide
-            )
-          );
-          console.log("Current Slides:", currentSlides);
-        }
-        break;
-      default:
-        break;
-    }
+    dropdownHandler({
+      type,
+      val,
+      setGlobalFont,
+      setCurrentSlides,
+      setCurrentSlide,
+      currentSlide
+    });
   };
 
   // Add this useEffect to handle state updates
@@ -932,37 +750,6 @@ const EditorPage = () => {
     document.addEventListener('mouseup', handleMouseUp);
     return () => document.removeEventListener('mouseup', handleMouseUp);
   }, [isHighlighting, currentSlide]);
-
-  // Add a function to handle text box content changes
-  const handleTextBoxContentChange = (slideId, textBoxId, newText) => {
-    setTextBoxes(prev => {
-      const updatedTextBoxes = {
-        ...prev,
-        [slideId]: (prev[slideId] || []).map(box => 
-          box.id === textBoxId ? { ...box, text: newText } : box
-        )
-      };
-      // Save to localStorage immediately
-      localStorage.setItem('slideTextBoxes', JSON.stringify(updatedTextBoxes));
-      return updatedTextBoxes;
-    });
-  };
-
-  const handleTextBoxPositionChange = (slideId, textBoxId, newPosition) => {
-    setTextBoxes(prev => {
-      const updatedTextBoxes = {
-        ...prev,
-        [slideId]: (prev[slideId] || []).map(box => 
-          box.id === textBoxId 
-            ? { ...box, position: newPosition }
-            : box
-        )
-      };
-      // Save to localStorage immediately
-      localStorage.setItem('slideTextBoxes', JSON.stringify(updatedTextBoxes));
-      return updatedTextBoxes;
-    });
-  };
 
   // First, add a new state for the comment box
   const [commentBox, setCommentBox] = useState({
