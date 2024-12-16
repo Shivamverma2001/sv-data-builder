@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-const CardWithForm = () => {
+const CreatePortfolioForm = () => {
   const [selectedCustomer, setSelectedCustomer] = React.useState<string | null>(null);
   const router = useRouter();
 
@@ -57,4 +57,4 @@ const CardWithForm = () => {
   );
 };
 
-export default CardWithForm;
+export default CreatePortfolioForm;
