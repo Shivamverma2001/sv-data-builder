@@ -258,9 +258,6 @@ const EditorPage = () => {
 
   // Function to render widgets dynamically based on layout
   const renderWidget = (widget, renderLayout) => {
-    console.log("Render Layout:", renderLayout);
-    console.log("Widget:", widget);
-    
     // Find the current layout object from currentSlide
     const currentLayoutObj = currentSlide?.layouts.find(l => l.layout === renderLayout);
     
@@ -322,8 +319,6 @@ const EditorPage = () => {
 
   // Function to handle slide deletion
   const handleDeleteSlide = (slideId) => {
-    console.log("Deleting slide:", slideId);
-
     // Update currentSlides by filtering out the deleted slide
     setCurrentSlides((prevSlides) => {
       const updatedSlides = prevSlides.filter((slide) => slide.id !== slideId);

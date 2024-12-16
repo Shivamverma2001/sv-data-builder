@@ -101,9 +101,6 @@ const ContextMenu: React.FC<ContextMenuProps> = ({ x, y, options, onSelect, onCl
   };
 
   const filterItemsByCategory = (category: string, items: MenuItem[]) => {
-    console.log('Category:', category);
-    console.log('All Items:', items);
-    
     let filteredItems;
     switch (category) {
       case 'Background Image':
@@ -121,9 +118,6 @@ const ContextMenu: React.FC<ContextMenuProps> = ({ x, y, options, onSelect, onCl
       default:
         filteredItems = items;
     }
-
-    console.log('Filtered Items:', filteredItems);
-    console.log('---------------------');
     return filteredItems;
   };
 
