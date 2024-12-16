@@ -242,6 +242,99 @@ const DashboardView: React.FC = () => {
     }
   };
 
+  // Handle keyboard navigation in fullscreen
+  useEffect(() => {
+    const handleKeyPress = (event: KeyboardEvent) => {
+      if (!isFullscreen) return;
+
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        event.preventDefault();
+        
+        const currentIndex = currentSlides.findIndex(slide => slide.id === currentSlide?.id);
+        if (currentIndex === -1) return;
+
+        let nextIndex;
+        if (event.key === 'ArrowRight') {
+          // Go to next slide, or stay at last slide
+          nextIndex = Math.min(currentIndex + 1, currentSlides.length - 1);
+        } else {
+          // Go to previous slide, or stay at first slide
+          nextIndex = Math.max(currentIndex - 1, 0);
+        }
+
+        setCurrentSlide(currentSlides[nextIndex]);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyPress);
+    return () => document.removeEventListener('keydown', handleKeyPress);
+  }, [isFullscreen, currentSlides, currentSlide]);
+
+  // Optional: Add navigation buttons in fullscreen mode
+  const NavigationButtons = () => {
+    if (!isFullscreen) return null;
+
+    const currentIndex = currentSlides.findIndex(slide => slide.id === currentSlide?.id);
+    
+    return (
+      <>
+        <button
+          onClick={() => setCurrentSlide(currentSlides[Math.max(currentIndex - 1, 0)])}
+          disabled={currentIndex === 0}
+          className={`
+            fixed left-6 top-1/2 -translate-y-1/2 p-3
+            rounded-full bg-white shadow-lg hover:shadow-xl
+            transition-all duration-200 z-50
+            ${currentIndex === 0 ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-50'}
+          `}
+        >
+          <FontAwesomeIcon 
+            icon={faChevronLeft}
+            className="w-5 h-5 text-gray-600"
+          />
+        </button>
+
+        <button
+          onClick={() => setCurrentSlide(currentSlides[Math.min(currentIndex + 1, currentSlides.length - 1)])}
+          disabled={currentIndex === currentSlides.length - 1}
+          className={`
+            fixed right-6 top-1/2 -translate-y-1/2 p-3
+            rounded-full bg-white shadow-lg hover:shadow-xl
+            transition-all duration-200 z-50
+            ${currentIndex === currentSlides.length - 1 ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-50'}
+          `}
+        >
+          <FontAwesomeIcon 
+            icon={faChevronRight}
+            className="w-5 h-5 text-gray-600"
+          />
+        </button>
+      </>
+    );
+  };
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const currentIndex = currentSlides.findIndex(slide => slide.id === currentSlide?.id);
+      
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        if (currentIndex > 0) {
+          setCurrentSlide(currentSlides[currentIndex - 1]);
+        }
+      }
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        if (currentIndex < currentSlides.length - 1) {
+          setCurrentSlide(currentSlides[currentIndex + 1]);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [currentSlides, currentSlide, setCurrentSlide]);
+
   return (
     <div className="h-screen w-full bg-gray-50 flex">
       {/* Slide Layout Toggle Button */}
