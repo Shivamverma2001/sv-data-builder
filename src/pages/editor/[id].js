@@ -505,6 +505,20 @@ const EditorPage = () => {
       if (text) {
         const highlightId = Date.now().toString();
         const range = selection.getRangeAt(0);
+        let currentElement = range.commonAncestorContainer;
+        if (currentElement.nodeType === Node.TEXT_NODE) {
+          currentElement = currentElement.parentElement;
+        }
+        
+        while (currentElement && !currentElement.classList?.contains('bg-white')) {
+          currentElement = currentElement.parentElement;
+        }
+        
+        if (!currentElement) {
+          alert('Please select text within the current slide');
+          return;
+        }
+
         const highlightedContent = document.createElement('span');
         highlightedContent.dataset.highlightId = highlightId;
         highlightedContent.className = 'highlighted-text';
@@ -606,10 +620,25 @@ const EditorPage = () => {
     const addedSpans = []; // Keep track of added spans
     const slideHighlights = highlights[currentSlide.id] || {};
     
+    // First, remove any existing highlights from other slides
+    document.querySelectorAll('.highlighted-text').forEach(span => {
+      const parent = span.parentNode;
+      if (parent) {
+        while (span.firstChild) {
+          parent.insertBefore(span.firstChild, span);
+        }
+        parent.removeChild(span);
+      }
+    });
+
+    // Only add highlights for the current slide
     Object.entries(slideHighlights).forEach(([highlightId, highlight]) => {
+      const slideContent = document.querySelector(`[data-slide-id="${currentSlide.id}"]`);
+      if (!slideContent) return;
+
       const textNodes = document.evaluate(
         `//text()[contains(., '${highlight.text}')]`,
-        document.body,
+        slideContent,
         null,
         XPathResult.ORDERED_NODE_SNAPSHOT_TYPE,
         null
@@ -617,8 +646,12 @@ const EditorPage = () => {
 
       for (let i = 0; i < textNodes.snapshotLength; i++) {
         const textNode = textNodes.snapshotItem(i);
+        // Make sure the text node is within the current slide's content
+        if (!slideContent.contains(textNode)) continue;
+
         const span = document.createElement('span');
         span.dataset.highlightId = highlightId;
+        span.dataset.slideId = currentSlide.id.toString();
         span.className = 'highlighted-text';
         span.style.backgroundColor = highlight.color;
         span.style.padding = '0 2px';
@@ -905,6 +938,13 @@ const EditorPage = () => {
       highlightedContent.style.borderRadius = '2px';
       highlightedContent.style.cursor = 'pointer';
 
+      // Check if the selection is within the current slide's content
+      const slideContent = document.querySelector('.w-[95%].bg-white');
+      if (!slideContent.contains(range.commonAncestorContainer)) {
+        alert('Please select text within the current slide');
+        return;
+      }
+
       try {
         range.surroundContents(highlightedContent);
         
@@ -942,7 +982,7 @@ const EditorPage = () => {
     onClose();
   };
 
-  // Add useEffect to handle existing highlights click events
+  // Add useEffect to handle existing highlights
   useEffect(() => {
     // Add click handlers to all existing highlights
     const highlightedElements = document.querySelectorAll('.highlighted-text');
@@ -1161,6 +1201,7 @@ const EditorPage = () => {
           <div 
             className="w-[95%] bg-white border h-[90%] shadow-md hover:shadow-lg transition-all duration-300 ease-in-out"
             style={{ fontFamily: globalFont }}
+            data-slide-id={currentSlide?.id}
           >
             {/* Only render if currentSlide is valid */}
             {currentSlide && currentSlide.layouts
