@@ -85,9 +85,9 @@ const HouseViewCard = ({
     chartContainerHeight = "15px";
     chartContainerWidth = "20px";
   } else if (containerSize.width >= 300) {
-    padding = "p-2";
-    margin = "m-2";
-    fontSize = "16px";
+    padding = "p-1";
+    margin = "m-1";
+    fontSize = "10px";
     innerRadius = 20;
     outerRadius = 40;
     gap = "gap-4";
@@ -95,8 +95,8 @@ const HouseViewCard = ({
     headingSize = "30px"; // Adjusted to pixel value
     spaceY = "space-y-1.5";
     tSpanDis = 24;
-    chartContainerHeight = "120px";
-    chartContainerWidth = "110px";
+    chartContainerHeight = "100px";
+    chartContainerWidth = "90px";
   }
 
   return (

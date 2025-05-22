@@ -44,9 +44,9 @@ export const PortfolioAllocationHorizontalLayout = ({
             </div>
 
             {/* Second Row: Table */}
-            <div className="w-full h-[50%]">
-                <div className="w-full hiii">
-                    <DataTableDemo containerSize={containerSize} />
+            <div className="w-full h-[40%]">
+                <div className="w-full h-[40%]">
+                    <DataTableDemo containerSize={containerSize} className="h-[70%]" />
                 </div>
             </div>
         </div>

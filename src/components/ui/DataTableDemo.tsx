@@ -72,14 +72,7 @@ const data: Bond[] = [
     yieldRate: 2.5,
     status: "inactive",
     issuer: "Bank W",
-  },
-  {
-    id: "b5",
-    bondName: "Convertible Bond E",
-    yieldRate: 6.0,
-    status: "active",
-    issuer: "Company Q",
-  },
+  }
 ];
 
 export const columns: ColumnDef<Bond>[] = [
@@ -135,9 +128,10 @@ export const columns: ColumnDef<Bond>[] = [
 
 type DataTableProps = {
   containerSize: { width: number; height: number };
+  className?: string;
 };
 
-const DataTableDemo: React.FC<DataTableProps> = ({ containerSize }) => {
+const DataTableDemo: React.FC<DataTableProps> = ({ containerSize, className }) => {
   const { width, height } = containerSize;
 
   // Responsive styling logic
@@ -215,7 +209,7 @@ const DataTableDemo: React.FC<DataTableProps> = ({ containerSize }) => {
   });
 
   return (
-    <div className={`w-full h-full ${padding}`} style={{ fontSize: fontSize }}>
+    <div className={`w-full h-full ${padding} ${className}`} style={{ fontSize: fontSize }}>
       <div className={`flex items-center ${gap} ${padding}`}>
         <Input 
           placeholder="Filter bonds..."

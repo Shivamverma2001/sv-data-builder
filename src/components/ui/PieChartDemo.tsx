@@ -67,10 +67,10 @@ const PieChartDemo: React.FC<PieChartDemoProps> = ({
     padding = "p-4";
     margin = "m-4";
     fontSize = "16px";
-    innerRadius = 50;
-    outerRadius = 70;
+    innerRadius = 40;
+    outerRadius = 60;
     gap = "gap-4";
-    headingSize = "24px"; // Adjusted to pixel value
+    headingSize = "20px"; // Adjusted to pixel value
     spaceY = "space-y-1.5";
     tSpanDis = 24;
   }

@@ -127,15 +127,15 @@ export const PerformancePreviewHorizontalLayout = ({
         tableWidth = "w-[50%]"; // Table still takes half the width
         textpadding = "p-1";
     } else if (width >= 300) {
-        padding = "p-4";
-        fontSize = "14px";
-        gap = "gap-4";
+        padding = "p-3";
+        fontSize = "3px";
+        gap = "gap-3";
         margin = "m-2";
-        marginBottom = "mb-6";
-        headingSize = "24px";  // Set heading size for larger screens
-        lineHeight = "leading-relaxed";
-        textpadding = "p-2 mt-2";
-        tableWidth = "w-[60%]"; // Table width remains the same for larger sizes
+        marginBottom = "mb-2";
+        headingSize = "16px";  // Update to pixel value
+        lineHeight = "leading-normal";
+        tableWidth = "w-[50%]"; // Table still takes half the width
+        textpadding = "p-1";
     }
 
     return (
@@ -154,13 +154,13 @@ export const PerformancePreviewHorizontalLayout = ({
                     </div>
                 </div>
                 <div className={`w-[40%] ml-4`}>
-                    <h1 className={`font-bold mb-2 text-center`} style={{ fontSize: headingSize }}>Performance Metrics</h1>
+                    <h1 className={`font-bold mb-1 text-center`} style={{ fontSize: headingSize }}>Performance Metrics</h1>
                     <div className="flex">
                         {/* Main Pie Chart */}
-                        <div className={`border rounded-lg hover:shadow-lg border-gray-600 ${margin}`}>
+                        <div className={`border rounded-lg hover:shadow-lg border-gray-600 ${margin} mb-1`}>
                             <HouseViewCard containerSize={containerSize} chartData={exampleData1} mainTitle={mainTitle1} subTitle={subTitle1} />
                         </div>
-                        <div className={`flex border hover:shadow-lg rounded-lg ${margin} border-gray-600`}>
+                        <div className={`flex border hover:shadow-lg rounded-lg ${margin} mb-1 border-gray-600`}>
                             <div>
                                 <HouseViewCard containerSize={containerSize} chartData={exampleData2} mainTitle={mainTitle2} subTitle={subTitle2} />
                             </div>
@@ -173,7 +173,7 @@ export const PerformancePreviewHorizontalLayout = ({
                         </div>
                         {/* Additional Pie Charts */}
                     </div>
-                    <p className={`text-gray-500 m-2 ml-4 ${textpadding} rounded-lg w-[40%] text-balance`} style={{ fontSize: fontSize, backgroundColor: "#fffdd0" }}>
+                    <p className={`text-gray-500 m-1 ml-4 ${textpadding} rounded-lg w-[40%] text-balance`} style={{ fontSize: "10px", backgroundColor: "#fffdd0" }}>
                         House view captures the aggregate analysis at portfolio level derived from the individual components of the portfolio.
                     </p>
                 </div>
@@ -343,21 +343,21 @@ export const PerformancePreviewVerticalLayout = ({
         tableWidth = "w-[50%]"; // Table still takes half the width
         textpadding = "p-1";
     } else if (width >= 300) {
-        padding = "p-4";
-        fontSize = "14px";
-        gap = "gap-4";
+        padding = "p-3";
+        fontSize = "3px";
+        gap = "gap-3";
         margin = "m-2";
-        marginBottom = "mb-6";
-        headingSize = "24px";  // Set heading size for larger screens
-        lineHeight = "leading-relaxed";
-        textpadding = "p-2 mt-2";
-        tableWidth = "w-[60%]"; // Table width remains the same for larger sizes
+        marginBottom = "mb-2";
+        headingSize = "16px";  // Update to pixel value
+        lineHeight = "leading-normal";
+        tableWidth = "w-[50%]"; // Table still takes half the width
+        textpadding = "p-1";
     }
 
     return (
-        <div className={`flex flex-col ${lineHeight} ${padding} w-full h-full`}>
-            <div className={`${gap} w-[100%] h-[50%] flex p-2 mt-2 ml-2`}>
-                <div className="flex mb-4 w-[70%] h-full">
+        <div className={`flex flex-col ${lineHeight} ${padding} pt-0 pb-0 w-full h-full`}>
+            <div className={`${gap} w-[100%] h-[50%] flex p-2 mt-0 mb-0 ml-2`}>
+                <div className="flex mb-0 w-[70%] h-full">
                     {/* Additional Pie Charts */}
                     <div>
                         <PieChartDemo
@@ -386,7 +386,7 @@ export const PerformancePreviewVerticalLayout = ({
                 </div>
                 <div className="w-[30%]">
                     <h1
-                        className={`font-bold mt-2 text-center`}
+                        className={`font-bold mt-0 text-center`}
                         style={{ fontSize: headingSize }}  // Apply headingSize to fontSize
                     >
                         Analytics
@@ -394,7 +394,7 @@ export const PerformancePreviewVerticalLayout = ({
                     <Analytics containerSize={containerSize} />
                 </div>
             </div>
-            <div className={`hii ${gap} w-[100%] h-[40%] flex mb-4`}>
+            <div className={`hii ${gap} w-[100%] h-[40%] flex mb-0`}>
                 {/* Table Section */}
                 <div className={`${tableWidth} mb-4`}>
                     <h1
@@ -408,13 +408,13 @@ export const PerformancePreviewVerticalLayout = ({
                     </div>
                 </div>
                 <div className={`w-[40%] ml-4`}>
-                    <h1 className={`font-bold mb-2 text-center`} style={{ fontSize: headingSize }}>Performance Metrics</h1>
+                    <h1 className={`font-bold mb-1 text-center`} style={{ fontSize: headingSize }}>Performance Metrics</h1>
                     <div className="flex">
                         {/* Main Pie Chart */}
-                        <div className={`border rounded-lg hover:shadow-lg border-gray-600 ${margin}`}>
+                        <div className={`border rounded-lg hover:shadow-lg border-gray-600 ${margin} mb-1`}>
                             <HouseViewCard containerSize={containerSize} chartData={exampleData1} mainTitle={mainTitle1} subTitle={subTitle1} />
                         </div>
-                        <div className={`flex border hover:shadow-lg rounded-lg ${margin} border-gray-600`}>
+                        <div className={`flex border hover:shadow-lg rounded-lg ${margin} mb-1 border-gray-600`}>
                             <div>
                                 <HouseViewCard containerSize={containerSize} chartData={exampleData2} mainTitle={mainTitle2} subTitle={subTitle2} />
                             </div>
@@ -427,7 +427,7 @@ export const PerformancePreviewVerticalLayout = ({
                         </div>
                         {/* Additional Pie Charts */}
                     </div>
-                    <p className={`text-gray-500 m-2 ml-4 ${textpadding} rounded-lg w-[40%] text-balance`} style={{ fontSize: fontSize, backgroundColor: "#fffdd0" }}>
+                    <p className={`text-gray-500 m-1 ml-4 ${textpadding} rounded-lg w-[40%] text-balance`} style={{ fontSize: "10px", backgroundColor: "#fffdd0" }}>
                         House view captures the aggregate analysis at portfolio level derived from the individual components of the portfolio.
                     </p>
                 </div>
@@ -559,15 +559,15 @@ export const PerformancePreviewHorizontalReverseLayout = ({
         tableWidth = "w-[50%]"; // Table still takes half the width
         textpadding = "p-1";
     } else if (width >= 300) {
-        padding = "p-4";
-        fontSize = "14px";
-        gap = "gap-4";
+        padding = "p-3";
+        fontSize = "3px";
+        gap = "gap-3";
         margin = "m-2";
-        marginBottom = "mb-6";
-        headingSize = "24px";  // Set heading size for larger screens
-        lineHeight = "leading-relaxed";
-        textpadding = "p-2 mt-2";
-        tableWidth = "w-[60%]"; // Table width remains the same for larger sizes
+        marginBottom = "mb-2";
+        headingSize = "16px";  // Update to pixel value
+        lineHeight = "leading-normal";
+        tableWidth = "w-[50%]"; // Table still takes half the width
+        textpadding = "p-1";
     }
 
     return (
@@ -575,13 +575,13 @@ export const PerformancePreviewHorizontalReverseLayout = ({
             <div className={`hii ${gap} w-[100%] h-[50%] flex mb-6`}>
                 {/* Table Section */}
                 <div className={`w-[40%] `}>
-                    <h1 className={`font-bold mb-2 text-center`} style={{ fontSize: headingSize }}>Performance Metrics</h1>
+                    <h1 className={`font-bold mb-1 text-center`} style={{ fontSize: headingSize }}>Performance Metrics</h1>
                     <div className="flex">
                         {/* Main Pie Chart */}
-                        <div className={`border rounded-lg hover:shadow-lg border-gray-600 ${margin}`}>
+                        <div className={`border rounded-lg hover:shadow-lg border-gray-600 ${margin} mb-1`}>
                             <HouseViewCard containerSize={containerSize} chartData={exampleData1} mainTitle={mainTitle1} subTitle={subTitle1} />
                         </div>
-                        <div className={`flex border hover:shadow-lg rounded-lg ${margin} border-gray-600`}>
+                        <div className={`flex border hover:shadow-lg rounded-lg ${margin} mb-1 border-gray-600`}>
                             <div>
                                 <HouseViewCard containerSize={containerSize} chartData={exampleData2} mainTitle={mainTitle2} subTitle={subTitle2} />
                             </div>
@@ -594,7 +594,7 @@ export const PerformancePreviewHorizontalReverseLayout = ({
                         </div>
                         {/* Additional Pie Charts */}
                     </div>
-                    <p className={`text-gray-500 m-2 ml-4 ${textpadding} rounded-lg w-[40%] text-balance`} style={{ fontSize: fontSize, backgroundColor: "#fffdd0" }}>
+                    <p className={`text-gray-500 m-1 ml-4 ${textpadding} rounded-lg w-[40%] text-balance`} style={{ fontSize: "10px", backgroundColor: "#fffdd0" }}>
                         House view captures the aggregate analysis at portfolio level derived from the individual components of the portfolio.
                     </p>
                 </div>
@@ -775,15 +775,15 @@ export const PerformancePreviewVerticalReverseLayout = ({
         tableWidth = "w-[50%]"; // Table still takes half the width
         textpadding = "p-1";
     } else if (width >= 300) {
-        padding = "p-4";
-        fontSize = "14px";
-        gap = "gap-4";
+        padding = "p-3";
+        fontSize = "3px";
+        gap = "gap-3";
         margin = "m-2";
-        marginBottom = "mb-6";
-        headingSize = "24px";  // Set heading size for larger screens
-        lineHeight = "leading-relaxed";
-        textpadding = "p-2 mt-2";
-        tableWidth = "w-[60%]"; // Table width remains the same for larger sizes
+        marginBottom = "mb-2";
+        headingSize = "16px";  // Update to pixel value
+        lineHeight = "leading-normal";
+        tableWidth = "w-[50%]"; // Table still takes half the width
+        textpadding = "p-1";
     }
 
     return (
@@ -829,13 +829,13 @@ export const PerformancePreviewVerticalReverseLayout = ({
             <div className={`hii ${gap} w-[100%] h-[40%] flex mb-4`}>
                 {/* Table Section */}
                 <div className={`w-[40%]`}>
-                    <h1 className={`font-bold mb-2 text-center`} style={{ fontSize: headingSize }}>Performance Metrics</h1>
+                    <h1 className={`font-bold mb-1 text-center`} style={{ fontSize: headingSize }}>Performance Metrics</h1>
                     <div className="flex">
                         {/* Main Pie Chart */}
-                        <div className={`border rounded-lg hover:shadow-lg border-gray-600 ${margin}`}>
+                        <div className={`border rounded-lg hover:shadow-lg border-gray-600 ${margin} mb-1`}>
                             <HouseViewCard containerSize={containerSize} chartData={exampleData1} mainTitle={mainTitle1} subTitle={subTitle1} />
                         </div>
-                        <div className={`flex border hover:shadow-lg rounded-lg ${margin} border-gray-600`}>
+                        <div className={`flex border hover:shadow-lg rounded-lg ${margin} mb-1 border-gray-600`}>
                             <div>
                                 <HouseViewCard containerSize={containerSize} chartData={exampleData2} mainTitle={mainTitle2} subTitle={subTitle2} />
                             </div>
@@ -848,7 +848,7 @@ export const PerformancePreviewVerticalReverseLayout = ({
                         </div>
                         {/* Additional Pie Charts */}
                     </div>
-                    <p className={`text-gray-500 m-2 ml-4 ${textpadding} rounded-lg w-[40%] text-balance`} style={{ fontSize: fontSize, backgroundColor: "#fffdd0" }}>
+                    <p className={`text-gray-500 m-1 ml-4 ${textpadding} rounded-lg w-[40%] text-balance`} style={{ fontSize: "10px", backgroundColor: "#fffdd0" }}>
                         House view captures the aggregate analysis at portfolio level derived from the individual components of the portfolio.
                     </p>
                 </div>
