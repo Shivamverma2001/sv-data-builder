@@ -6,8 +6,8 @@ interface BlankSlideProps {
   setText: (t: string) => void;
   title: string;
   setTitle: (t: string) => void;
-  uploadedFile: File | null;
-  setUploadedFile: (f: File | null) => void;
+  uploadedFile: File | { name: string; size: number; type: string } | null;
+  setUploadedFile: (f: File | { name: string; size: number; type: string } | null) => void;
   previewUrl: string | null;
   setPreviewUrl: (u: string | null) => void;
   isEditingTitle: boolean;
@@ -26,16 +26,26 @@ const BlankSlide: React.FC<BlankSlideProps> = ({
   isDragOver, setIsDragOver,
   fileInputRef
 }) => {
+  // Helper to check if uploadedFile is a real File object
+  const isRealFile = uploadedFile instanceof File;
+  // Helper to get file metadata (from File or from metadata object)
+  const fileMeta = uploadedFile && typeof uploadedFile === 'object' && !isRealFile
+    ? uploadedFile // metadata object
+    : isRealFile
+      ? { name: uploadedFile.name, size: uploadedFile.size, type: uploadedFile.type }
+      : null;
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files && e.target.files[0];
     if (file) {
+      // Store only metadata in blankSlideData/localStorage
       setUploadedFile(file);
-      if (file.type.startsWith('image/')) {
-        const url = URL.createObjectURL(file);
-        setPreviewUrl(url);
-      } else {
-        setPreviewUrl(null);
-      }
+      setPreviewUrl(file.type.startsWith('image/') ? URL.createObjectURL(file) : null);
+      // Also store metadata for persistence
+      setTimeout(() => {
+        setUploadedFile({ name: file.name, size: file.size, type: file.type });
+        setPreviewUrl(file.type.startsWith('image/') ? URL.createObjectURL(file) : null);
+      }, 0);
     }
   };
 
@@ -45,12 +55,11 @@ const BlankSlide: React.FC<BlankSlideProps> = ({
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
       const file = e.dataTransfer.files[0];
       setUploadedFile(file);
-      if (file.type.startsWith('image/')) {
-        const url = URL.createObjectURL(file);
-        setPreviewUrl(url);
-      } else {
-        setPreviewUrl(null);
-      }
+      setPreviewUrl(file.type.startsWith('image/') ? URL.createObjectURL(file) : null);
+      setTimeout(() => {
+        setUploadedFile({ name: file.name, size: file.size, type: file.type });
+        setPreviewUrl(file.type.startsWith('image/') ? URL.createObjectURL(file) : null);
+      }, 0);
       e.dataTransfer.clearData();
     }
   };
@@ -189,16 +198,16 @@ const BlankSlide: React.FC<BlankSlideProps> = ({
                   
                   <div className="flex-1 min-w-0">
                     <h4 className="text-sm font-medium text-gray-900 truncate">
-                      {uploadedFile.name}
+                      {fileMeta?.name || 'File'}
                     </h4>
                     <p className="text-xs text-gray-500 mt-1">
-                      {formatFileSize(uploadedFile.size)}
+                      {fileMeta ? formatFileSize(fileMeta.size) : ''}
                     </p>
                     <div className="mt-2 flex space-x-2">
-                      {uploadedFile instanceof File ? (
+                      {isRealFile ? (
                         <a
                           href={URL.createObjectURL(uploadedFile)}
-                          download={uploadedFile.name}
+                          download={fileMeta?.name}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded hover:bg-blue-200 transition-colors"

@@ -295,8 +295,35 @@ const EditorPage = () => {
           setText={t => setBlankSlideData(d => ({ ...d, [currentSlide.id]: { ...d[currentSlide.id], text: t } }))}
           title={blankSlideData[currentSlide.id]?.title !== undefined ? blankSlideData[currentSlide.id].title : "Create Your Slide"}
           setTitle={t => setBlankSlideData(d => ({ ...d, [currentSlide.id]: { ...d[currentSlide.id], title: t } }))}
-          uploadedFile={blankSlideData[currentSlide.id]?.uploadedFile || null}
-          setUploadedFile={f => setBlankSlideData(d => ({ ...d, [currentSlide.id]: { ...d[currentSlide.id], uploadedFile: f } }))}
+          uploadedFile={blankSlideData[currentSlide.id]?._uploadedFileObj || blankSlideData[currentSlide.id]?.uploadedFile || null}
+          setUploadedFile={f => {
+            setBlankSlideData(d => {
+              // If f is a File, store metadata for persistence, but keep File in memory
+              if (f instanceof File) {
+                return {
+                  ...d,
+                  [currentSlide.id]: {
+                    ...d[currentSlide.id],
+                    _uploadedFileObj: f, // in-memory only
+                    uploadedFile: { name: f.name, size: f.size, type: f.type }
+                  }
+                };
+              } else {
+                // f is metadata or null
+                const newData = { ...d };
+                if (f === null) {
+                  if (newData[currentSlide.id]) {
+                    delete newData[currentSlide.id]._uploadedFileObj;
+                    newData[currentSlide.id].uploadedFile = null;
+                  }
+                } else {
+                  if (!newData[currentSlide.id]) newData[currentSlide.id] = {};
+                  newData[currentSlide.id].uploadedFile = f;
+                }
+                return newData;
+              }
+            });
+          }}
           previewUrl={blankSlideData[currentSlide.id]?.previewUrl || null}
           setPreviewUrl={u => setBlankSlideData(d => ({ ...d, [currentSlide.id]: { ...d[currentSlide.id], previewUrl: u } }))}
           isEditingTitle={blankSlideData[currentSlide.id]?.isEditingTitle || false}
