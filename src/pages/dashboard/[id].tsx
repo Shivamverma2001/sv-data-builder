@@ -219,6 +219,7 @@ const DashboardView: React.FC = () => {
             isDragOver={blankSlideData[currentSlide.id]?.isDragOver || false}
             setIsDragOver={b => setBlankSlideData(d => ({ ...d, [currentSlide.id]: { ...d[currentSlide.id], isDragOver: b } }))}
             fileInputRef={fileInputRef}
+            readOnly={true}
           />;
       default:
         return null;

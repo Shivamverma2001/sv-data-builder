@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React from "react";
 import { Upload, X, FileText } from "lucide-react";
 
 interface BlankSlideProps {
@@ -15,6 +15,7 @@ interface BlankSlideProps {
   isDragOver: boolean;
   setIsDragOver: (b: boolean) => void;
   fileInputRef: React.RefObject<HTMLInputElement>;
+  readOnly: boolean;
 }
 
 const BlankSlide: React.FC<BlankSlideProps> = ({
@@ -24,7 +25,8 @@ const BlankSlide: React.FC<BlankSlideProps> = ({
   previewUrl, setPreviewUrl,
   isEditingTitle, setIsEditingTitle,
   isDragOver, setIsDragOver,
-  fileInputRef
+  fileInputRef,
+  readOnly
 }) => {
   // Helper to check if uploadedFile is a real File object
   const isRealFile = uploadedFile instanceof File;
@@ -109,6 +111,7 @@ const BlankSlide: React.FC<BlankSlideProps> = ({
               }}
               className="text-xl font-semibold bg-transparent border-b border-white focus:outline-none focus:border-white/80 w-full"
               autoFocus
+              readOnly={readOnly}
             />
           ) : (
             <h2 
@@ -131,6 +134,7 @@ const BlankSlide: React.FC<BlankSlideProps> = ({
               placeholder="Type your slide content, notes, or any text here..."
               value={text}
               onChange={e => setText(e.target.value)}
+              readOnly={readOnly}
             />
             <div className="text-right text-xs text-gray-400">
               {text.length} characters
@@ -228,13 +232,14 @@ const BlankSlide: React.FC<BlankSlideProps> = ({
                     </div>
                   </div>
                   
-                  <button
+                  {readOnly ? null : <button
                     onClick={handleRemoveFile}
                     className="flex-shrink-0 p-1 text-gray-400 hover:text-red-600 transition-colors"
                   >
                     <X className="h-4 w-4" />
-                  </button>
+                  </button>}
                 </div>
+
               </div>
             )}
           </div>
