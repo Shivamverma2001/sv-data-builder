@@ -29,7 +29,7 @@ export const slides = [
     },
     {
       id: 2,
-      title: "Portfolio Allocation Widget",
+      title: "Allocation Widget",
       content: "This is the content of the slide.",
       filterKey: "portfolioAllocation",
       layouts: [
@@ -52,7 +52,7 @@ export const slides = [
     },
     {
       id: 3,
-      title: "Performance Review",
+      title: "Performance Overview",
       content: "This is the content of the slide.",
       filterKey: "performanceReview",
       layouts: [
@@ -80,6 +80,19 @@ export const slides = [
     },
     {
       id: 4,
+      title: "Disclaimers",
+      content: "Disclaimer slide with important information.",
+      filterKey: "disclaimers",
+      layouts: [
+        {
+          layout: "horizontal",
+          previewImage: "/previewLayouts/DisclaimerLayoutPreview/DisclaimerLayout1.png",
+          elements: [{ id: "disclaimers-horizontal", type: "widget", widgetType: "disclaimers" }]
+        }
+      ],
+    },
+    {
+      id: 5,
       title: "Blank Slide",
       content: "Blank Slide",
       filterKey: "blankSlide",
@@ -90,7 +103,7 @@ export const slides = [
           elements: [{ id: "blank-slide", type: "widget", widgetType: "blank" }] 
         }
       ],
-    },
+    }
   ];
   
   export default slides;

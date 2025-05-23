@@ -3,6 +3,7 @@ import { useRouter } from "next/router";
 import PortfolioAllocation from "../../widgets/PortfolioAllocation"; // Import PortfolioAllocation widget
 import CoverSlide from '../../widgets/CoverSlide';
 import PerformancePreview from "../../widgets/PerformancePreview";
+import Disclaimers from "../../widgets/Disclaimers";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTrashAlt } from '@fortawesome/free-solid-svg-icons';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
@@ -280,6 +281,12 @@ const EditorPage = () => {
           backgroundColor={currentLayoutObj?.backgroundColor}
           backgroundImage={currentLayoutObj?.backgroundImage}
         />;
+      case "disclaimers":
+        return <Disclaimers 
+          layout={renderLayout}
+          backgroundColor={currentLayoutObj?.backgroundColor}
+          backgroundImage={currentLayoutObj?.backgroundImage}
+        />;
       case "blank":
         return (
           <div 
@@ -293,12 +300,12 @@ const EditorPage = () => {
           >
           </div>
         );
-        case 'highlight':
-    if (val === 'start') {
-      setIsHighlighting(true);
-      document.body.style.cursor = 'text';
-    }
-    break;
+      case 'highlight':
+        if (val === 'start') {
+          setIsHighlighting(true);
+          document.body.style.cursor = 'text';
+        }
+        break;
       default:
         return null;
     }

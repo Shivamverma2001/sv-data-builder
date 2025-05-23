@@ -5,6 +5,7 @@ import { faExpand, faCompress, faChevronLeft, faChevronRight } from '@fortawesom
 import PortfolioAllocation from "../../widgets/PortfolioAllocation";
 import CoverSlide from '../../widgets/CoverSlide';
 import PerformancePreview from "../../widgets/PerformancePreview";
+import Disclaimers from "@/widgets/Disclaimers";
 
 interface Slide {
   id: string;
@@ -182,6 +183,12 @@ const DashboardView: React.FC = () => {
       case "performancePreview":
         return <PerformancePreview 
           layout={renderLayout as "horizontal" | "vertical" | "horizontalReverse" | "verticalReverse"}
+          backgroundColor={currentLayoutObj?.backgroundColor}
+          backgroundImage={currentLayoutObj?.backgroundImage}
+        />;
+      case "disclaimers":
+        return <Disclaimers 
+          layout={renderLayout as "horizontal" | "vertical"}
           backgroundColor={currentLayoutObj?.backgroundColor}
           backgroundImage={currentLayoutObj?.backgroundImage}
         />;

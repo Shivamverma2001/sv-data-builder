@@ -22,7 +22,7 @@ const CreatePortfolioForm = () => {
   return (
     <Card className="w-[400px] h-[430px] pt-6">
       <CardHeader>
-        <CardTitle className="text-2xl font-bold">Create Portfolio Editor</CardTitle> {/* Increased font size and weight */}
+        <CardTitle className="text-2xl font-bold">Create Portfolio Template</CardTitle> {/* Increased font size and weight */}
         <CardDescription className="text-lg font-semibold">Create your new dynamic report.</CardDescription> {/* Increased font size and weight */}
       </CardHeader>
       <CardContent>

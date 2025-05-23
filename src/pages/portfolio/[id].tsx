@@ -23,14 +23,14 @@ const PortfolioPage: React.FC = () => {
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
 
   const items: Item[] = [
-    { id: "portfolioAllocation", label: "Portfolio Allocation" },
-    { id: "performanceReview", label: "Performance Review" },
-    { id: "exposure", label: "Portfolio Exposure & Returns" },
-    { id: "investments", label: "Direct Investments" },
-    { id: "cashEquivalence", label: "Cash & Cash Equivalence" },
-    { id: "liabilities", label: "Liabilities" },
-    { id: "fixedIncome", label: "Fixed Income" },
-    { id: "securities", label: "Securities" },
+    { id: "portfolioAllocation", label: "Allocation" },
+    { id: "summaryOverview", label: "Summary/Overview" },
+    { id: "performanceReview", label: "Performance Overview" },
+    { id: "analytics", label: "Analytics" },
+    { id: "positions", label: "Positions" },
+    { id: "transactions", label: "Transactions" },
+    { id: "forexAbbreviation", label: "Forex & Abbreviation" },
+    { id: "disclaimers", label: "Disclaimers" },
   ];
 
   const handleCheckboxChange = (itemId: string) => {
@@ -66,7 +66,7 @@ const PortfolioPage: React.FC = () => {
     <div className="flex flex-col min-h-screen items-center justify-center bg-gray-100 space-y-6">
       <Card className="w-[750px] h-[400px]">
         <CardHeader>
-          <CardTitle className="text-3xl font-bold">Portfolio Editor</CardTitle> {/* Increased font size and weight */}
+          <CardTitle className="text-3xl font-bold">Portfolio Template</CardTitle> {/* Increased font size and weight */}
           <CardDescription className="text-lg font-semibold">
             Manage your portfolio components for customer {id}
           </CardDescription> {/* Increased font size and weight */}
