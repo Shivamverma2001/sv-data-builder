@@ -27,7 +27,7 @@ export const DisclaimersHorizontalLayout = ({
     headingSize = "text-lg";
     gap = "gap-2";
     lineHeight = "leading-tight";
-  } else if (width < 700) {
+  } else if (width >400) {
     padding = "p-4";
     fontSize = "text-xs";
     headingSize = "text-lg";

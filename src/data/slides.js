@@ -99,7 +99,7 @@ export const slides = [
       layouts: [
         { 
           layout: "blank", 
-          previewImage: "/previewLayouts/BlankSlideLayout.png",
+          previewImage: "/previewLayouts/BlankLayoutPreviews/BlankLayout.png",
           elements: [{ id: "blank-slide", type: "widget", widgetType: "blank" }] 
         }
       ],

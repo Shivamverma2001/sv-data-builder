@@ -6,6 +6,7 @@ import PortfolioAllocation from "../../widgets/PortfolioAllocation";
 import CoverSlide from '../../widgets/CoverSlide';
 import PerformancePreview from "../../widgets/PerformancePreview";
 import Disclaimers from "@/widgets/Disclaimers";
+import BlankSlide from "@/widgets/BlankSlide";
 
 interface Slide {
   id: string;
@@ -47,6 +48,15 @@ interface LayoutMap {
   [key: string]: string;
 }
 
+interface BlankSlideFields {
+  text?: string;
+  title?: string;
+  uploadedFile?: File | null;
+  previewUrl?: string | null;
+  isEditingTitle?: boolean;
+  isDragOver?: boolean;
+}
+
 const NavigationButtons: React.FC = () => {
   return (
     <div className="fixed z-50 bottom-6 left-1/2 transform -translate-x-1/2 flex space-x-4">
@@ -71,6 +81,8 @@ const DashboardView: React.FC = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const canvasRef = useRef<HTMLDivElement>(null);
+  const [blankSlideData, setBlankSlideData] = useState<Record<string, BlankSlideFields>>({});
+  const fileInputRef = useRef(null);
 
   useEffect(() => {
     const savedFont = localStorage.getItem('globalFont');
@@ -186,32 +198,28 @@ const DashboardView: React.FC = () => {
           backgroundColor={currentLayoutObj?.backgroundColor}
           backgroundImage={currentLayoutObj?.backgroundImage}
         />;
-      case "disclaimers":
-        return <Disclaimers 
-          layout={renderLayout as "horizontal" | "vertical"}
-          backgroundColor={currentLayoutObj?.backgroundColor}
-          backgroundImage={currentLayoutObj?.backgroundImage}
-        />;
-      case "blank":
-        return (
-          <div 
-            className="w-full h-full relative"
-            style={{
-              backgroundColor: currentLayoutObj?.backgroundColor,
-              backgroundImage: currentLayoutObj?.backgroundImage ? `url(${currentLayoutObj.backgroundImage})` : undefined,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-            }}
-          >
-            {textBoxes[currentSlide?.id || ""]?.map((textBox) => (
-              <ReadOnlyTextBox
-                key={textBox.id}
-                text={textBox.text}
-                position={textBox.position}
-              />
-            ))}
-          </div>
-        );
+        case "disclaimers":
+          return <Disclaimers 
+            layout={renderLayout}
+            backgroundColor={currentLayoutObj?.backgroundColor}
+            backgroundImage={currentLayoutObj?.backgroundImage}
+          />;
+        case "blank":
+          return <BlankSlide
+            text={blankSlideData[currentSlide.id]?.text || ""}
+            setText={t => setBlankSlideData(d => ({ ...d, [currentSlide.id]: { ...d[currentSlide.id], text: t } }))}
+            title={blankSlideData[currentSlide.id]?.title !== undefined ? blankSlideData[currentSlide.id].title : "Create Your Slide"}
+            setTitle={t => setBlankSlideData(d => ({ ...d, [currentSlide.id]: { ...d[currentSlide.id], title: t } }))}
+            uploadedFile={blankSlideData[currentSlide.id]?.uploadedFile || null}
+            setUploadedFile={f => setBlankSlideData(d => ({ ...d, [currentSlide.id]: { ...d[currentSlide.id], uploadedFile: f } }))}
+            previewUrl={blankSlideData[currentSlide.id]?.previewUrl || null}
+            setPreviewUrl={u => setBlankSlideData(d => ({ ...d, [currentSlide.id]: { ...d[currentSlide.id], previewUrl: u } }))}
+            isEditingTitle={blankSlideData[currentSlide.id]?.isEditingTitle || false}
+            setIsEditingTitle={b => setBlankSlideData(d => ({ ...d, [currentSlide.id]: { ...d[currentSlide.id], isEditingTitle: b } }))}
+            isDragOver={blankSlideData[currentSlide.id]?.isDragOver || false}
+            setIsDragOver={b => setBlankSlideData(d => ({ ...d, [currentSlide.id]: { ...d[currentSlide.id], isDragOver: b } }))}
+            fileInputRef={fileInputRef}
+          />;
       default:
         return null;
     }
@@ -341,6 +349,30 @@ const DashboardView: React.FC = () => {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [currentSlides, currentSlide, setCurrentSlide]);
+
+  useEffect(() => {
+    setSlideLayouts(prevLayouts => {
+      const newLayouts = { ...prevLayouts };
+      currentSlides.forEach(slide => {
+        if (!newLayouts[slide.id] || !slide.layouts.some(l => l.layout === newLayouts[slide.id])) {
+          newLayouts[slide.id] = slide.layouts[0].layout;
+        }
+      });
+      localStorage.setItem('slideLayouts', JSON.stringify(newLayouts));
+      return newLayouts;
+    });
+  }, [currentSlides]);
+
+  useEffect(() => {
+    const savedBlankSlideData = localStorage.getItem('blankSlideData');
+    if (savedBlankSlideData) {
+      setBlankSlideData(JSON.parse(savedBlankSlideData));
+    }
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem('blankSlideData', JSON.stringify(blankSlideData));
+  }, [blankSlideData]);
 
   return (
     <div className="h-screen w-full bg-gray-50 flex">

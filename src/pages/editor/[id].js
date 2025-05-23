@@ -21,6 +21,7 @@ import ContextMenu from "@/components/ui/ContextMenu";
 import slides from "../../data/slides";
 import dropdownOptions from "../../config/dropdownOptions";
 import { handleDropdownSelect as dropdownHandler } from '@/utils/dropdownHandlers';
+import BlankSlide from "../../widgets/BlankSlide";
 
 
 // Create a memoized slide item component
@@ -155,6 +156,7 @@ const EditorPage = () => {
   const selectedItemsArray = Array.isArray(selectedItems) ? selectedItems : selectedItems?.split(",") || [];
   const [globalFont, setGlobalFont] = useState("Raleway");
   const [textBoxes, setTextBoxes] = useState({});
+  const fileInputRef = useRef(null);
 
   // Add these useEffects for loading stored data
   useEffect(() => {
@@ -288,18 +290,21 @@ const EditorPage = () => {
           backgroundImage={currentLayoutObj?.backgroundImage}
         />;
       case "blank":
-        return (
-          <div 
-            className="w-full h-full relative" // Add relative positioning
-            style={{
-              backgroundColor: currentLayoutObj?.backgroundColor,
-              backgroundImage: currentLayoutObj?.backgroundImage ? `url(${currentLayoutObj.backgroundImage})` : undefined,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-            }}
-          >
-          </div>
-        );
+        return <BlankSlide
+          text={blankSlideData[currentSlide.id]?.text || ""}
+          setText={t => setBlankSlideData(d => ({ ...d, [currentSlide.id]: { ...d[currentSlide.id], text: t } }))}
+          title={blankSlideData[currentSlide.id]?.title !== undefined ? blankSlideData[currentSlide.id].title : "Create Your Slide"}
+          setTitle={t => setBlankSlideData(d => ({ ...d, [currentSlide.id]: { ...d[currentSlide.id], title: t } }))}
+          uploadedFile={blankSlideData[currentSlide.id]?.uploadedFile || null}
+          setUploadedFile={f => setBlankSlideData(d => ({ ...d, [currentSlide.id]: { ...d[currentSlide.id], uploadedFile: f } }))}
+          previewUrl={blankSlideData[currentSlide.id]?.previewUrl || null}
+          setPreviewUrl={u => setBlankSlideData(d => ({ ...d, [currentSlide.id]: { ...d[currentSlide.id], previewUrl: u } }))}
+          isEditingTitle={blankSlideData[currentSlide.id]?.isEditingTitle || false}
+          setIsEditingTitle={b => setBlankSlideData(d => ({ ...d, [currentSlide.id]: { ...d[currentSlide.id], isEditingTitle: b } }))}
+          isDragOver={blankSlideData[currentSlide.id]?.isDragOver || false}
+          setIsDragOver={b => setBlankSlideData(d => ({ ...d, [currentSlide.id]: { ...d[currentSlide.id], isDragOver: b } }))}
+          fileInputRef={fileInputRef}
+        />;
       case 'highlight':
         if (val === 'start') {
           setIsHighlighting(true);
@@ -405,7 +410,7 @@ const EditorPage = () => {
           for (let i = 0; i < blankSlideCount; i++) {
             const newBlankSlide = {
               ...slide,
-              id: Math.max(...currentSlides.map(s => s.id), ...newSlides.map(s => s.id)) + 1,
+              id: Math.max(...currentSlides.map(s => s.id), ...newSlides.map(s => s.id)) + i + 1,
               layouts: slide.layouts.map(layout => ({
                 ...layout,
                 elements: layout.elements.map(element => ({ ...element }))
@@ -417,6 +422,7 @@ const EditorPage = () => {
           // Handle non-blank slides as before
           newSlides.push({
             ...slide,
+            id: Math.max(...currentSlides.map(s => s.id), ...newSlides.map(s => s.id)) + 1,
             layouts: slide.layouts.map(layout => ({
               ...layout,
               elements: layout.elements.map(element => ({ ...element }))
@@ -1048,6 +1054,54 @@ const EditorPage = () => {
 
     setHighlightContextMenu({ visible: false, x: 0, y: 0, highlightId: null, text: '', comment: '' });
   };
+
+  const [blankSlideData, setBlankSlideData] = useState({});
+
+  // Load on mount
+  useEffect(() => {
+    const savedBlankSlideData = localStorage.getItem('blankSlideData');
+    if (savedBlankSlideData) {
+      setBlankSlideData(JSON.parse(savedBlankSlideData));
+    }
+  }, []);
+
+  // Save on change
+  useEffect(() => {
+    localStorage.setItem('blankSlideData', JSON.stringify(blankSlideData));
+  }, [blankSlideData]);
+
+  useEffect(() => {
+    setSlideLayouts(prevLayouts => {
+      const newLayouts = { ...prevLayouts };
+      currentSlides.forEach(slide => {
+        if (!newLayouts[slide.id] || !slide.layouts.some(l => l.layout === newLayouts[slide.id])) {
+          newLayouts[slide.id] = slide.layouts[0].layout;
+        }
+      });
+      localStorage.setItem('slideLayouts', JSON.stringify(newLayouts));
+      return newLayouts;
+    });
+  }, [currentSlides]);
+
+  useEffect(() => {
+    const savedLayouts = localStorage.getItem('slideLayouts');
+    if (savedLayouts) {
+      try {
+        const parsedLayouts = JSON.parse(savedLayouts);
+        // Ensure every slide has a layout
+        if (currentSlides.length > 0) {
+          currentSlides.forEach(slide => {
+            if (!parsedLayouts[slide.id]) {
+              parsedLayouts[slide.id] = slide.layouts[0].layout;
+            }
+          });
+        }
+        setSlideLayouts(parsedLayouts);
+      } catch (error) {
+        console.error('Error parsing layouts:', error);
+      }
+    }
+  }, []);
 
   return (
     <div className="h-screen w-full flex flex-col">
