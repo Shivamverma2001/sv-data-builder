@@ -7,6 +7,8 @@ import CoverSlide from '../../widgets/CoverSlide';
 import PerformancePreview from "../../widgets/PerformancePreview";
 import Disclaimers from "@/widgets/Disclaimers";
 import BlankSlide from "@/widgets/BlankSlide";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 
 interface Slide {
   id: string;
@@ -231,6 +233,8 @@ const DashboardView: React.FC = () => {
             isDragOver={blankSlideData[currentSlide.id]?.isDragOver || false}
             setIsDragOver={b => setBlankSlideData(d => ({ ...d, [currentSlide.id]: { ...d[currentSlide.id], isDragOver: b } }))}
             fileInputRef={fileInputRef}
+            backgroundColor={currentLayoutObj?.backgroundColor}
+            backgroundImage={currentLayoutObj?.backgroundImage}
             readOnly={true}
           />;
       default:
@@ -506,22 +510,54 @@ const DashboardView: React.FC = () => {
               }}
             >
               {currentSlide && currentSlide.layouts ? (
-                <div className="w-full h-full">
-                  {currentSlide.layouts
-                    .filter(layoutObj => layoutObj.layout === (slideLayouts[currentSlide.id] || currentSlide.layouts[0].layout))
-                    .map((layoutObj) => (
-                      <div key={layoutObj.layout} className="w-full h-full">
-                        {layoutObj.elements?.map((element) => (
-                          element.type === "widget" ? (
-                            <div key={element.id} className="w-full h-full">
-                              {renderWidget(element, slideLayouts[currentSlide.id])}
-                            </div>
-                          ) : (
-                            <p key={element.id} className="p-4 text-gray-700">{element.title}</p>
-                          )
-                        ))}
-                      </div>
-                    ))}
+                <div className="w-full h-full flex flex-col">
+                  {/* Header */}
+                  {!currentSlide?.layouts
+                    ?.find(layoutObj => layoutObj.layout === (slideLayouts[currentSlide.id] || currentSlide.layouts[0].layout))
+                    ?.elements?.some(e => e.widgetType === "coverSlide") && (
+                      (() => {
+                        const headerData = localStorage.getItem('slideHeader');
+                        if (!headerData) return false;
+                        const { left, right, logo } = JSON.parse(headerData);
+                        return (left || right || logo) && <Header editable={false} />;
+                      })()
+                    )}
+
+                  {/* Main content */}
+                  <div className="flex-1 h-[75%]">
+                    {currentSlide.layouts
+                      .filter(layoutObj => layoutObj.layout === (slideLayouts[currentSlide.id] || currentSlide.layouts[0].layout))
+                      .map((layoutObj) => (
+                        <div key={layoutObj.layout} className="w-full h-full">
+                          {layoutObj.elements?.map((element) => (
+                            element.type === "widget" ? (
+                              <div key={element.id} className="w-full h-full">
+                                {renderWidget(element, slideLayouts[currentSlide.id])}
+                              </div>
+                            ) : (
+                              <p key={element.id} className="p-4 text-gray-700">{element.title}</p>
+                            )
+                          ))}
+                        </div>
+                      ))}
+                  </div>
+
+                  {/* Footer */}
+                  {!currentSlide?.layouts
+                    ?.find(layoutObj => layoutObj.layout === (slideLayouts[currentSlide.id] || currentSlide.layouts[0].layout))
+                    ?.elements?.some(e => e.widgetType === "coverSlide") && (
+                      (() => {
+                        const footerData = localStorage.getItem('slideFooter');
+                        if (!footerData) return false;
+                        const { left, right } = JSON.parse(footerData);
+                        return (left || right) && <Footer
+                          editable={false}
+                          currentPage={currentSlides.findIndex(slide => slide.id === currentSlide?.id) + 1}
+                          totalPages={currentSlides.length}
+                          slideName={currentSlide?.title || ""}
+                        />;
+                      })()
+                    )}
                 </div>
               ) : (
                 <div className="flex items-center justify-center h-full">

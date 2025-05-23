@@ -16,6 +16,8 @@ interface BlankSlideProps {
   setIsDragOver: (b: boolean) => void;
   fileInputRef: React.RefObject<HTMLInputElement>;
   readOnly: boolean;
+  backgroundImage?: string;
+  backgroundColor?: string;
 }
 
 const BlankSlide: React.FC<BlankSlideProps> = ({
@@ -26,7 +28,9 @@ const BlankSlide: React.FC<BlankSlideProps> = ({
   isEditingTitle, setIsEditingTitle,
   isDragOver, setIsDragOver,
   fileInputRef,
-  readOnly
+  readOnly,
+  backgroundImage,
+  backgroundColor
 }) => {
   // Helper to check if uploadedFile is a real File object
   const isRealFile = uploadedFile instanceof File;
@@ -94,8 +98,32 @@ const BlankSlide: React.FC<BlankSlideProps> = ({
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   };
 
+  // Add this style object
+  const backgroundStyle = React.useMemo(() => {
+    if (backgroundColor) {
+      return {
+        backgroundColor,
+        backgroundImage: 'none',
+      };
+    }
+    if (backgroundImage) {
+      return {
+        backgroundImage: `url(${backgroundImage})`,
+        backgroundColor: 'transparent',
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat',
+        backgroundBlendMode: 'overlay',
+      };
+    }
+    return {
+      backgroundColor: 'white',
+      backgroundImage: 'none',
+    };
+  }, [backgroundColor, backgroundImage]);
+
   return (
-    <div className="bg-white overflow-hidden w-[100%] h-[100%] p-4">
+    <div className="overflow-hidden w-[100%] h-[100%] p-4" style={backgroundStyle}>
         {/* Header */}
         <div className="bg-gradient-to-r from-blue-600 to-purple-600 px-6 py-4">
           {isEditingTitle ? (

@@ -36,7 +36,7 @@ export const DisclaimersHorizontalLayout = ({
   }
 
   return (
-    <div className={`flex flex-col w-full h-full bg-white text-gray-800 ${padding} ${gap} ${lineHeight}`}
+    <div className={`flex flex-col w-full h-full text-gray-800 ${padding} ${gap} ${lineHeight}`}
       style={{ borderRadius: 12, boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}
     >
       <div className={`font-bold mb-2 ${headingSize}`} style={{ borderBottom: "3px solid #1a365d", width: "fit-content" }}>

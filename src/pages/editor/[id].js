@@ -22,7 +22,9 @@ import slides from "../../data/slides";
 import dropdownOptions from "../../config/dropdownOptions";
 import { handleDropdownSelect as dropdownHandler } from '@/utils/dropdownHandlers';
 import BlankSlide from "../../widgets/BlankSlide";
-import { CoverSlideData } from '../../types/CoverSlideData'; // adjust path if needed
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import { ensureHeaderFooterDefaults } from "@/utils/ensureDefaults";
 
 
 // Create a memoized slide item component
@@ -274,8 +276,10 @@ const EditorPage = () => {
         />;
       case "coverSlide":
         return <CoverSlide 
-          layout="horizontal"
+          layout={renderLayout}
           coverData={coverSlideData}
+          backgroundImage={currentLayoutObj?.backgroundImage}
+          backgroundColor={currentLayoutObj?.backgroundColor}
         />;
       case "performancePreview":
         return <PerformancePreview 
@@ -331,6 +335,8 @@ const EditorPage = () => {
           isDragOver={blankSlideData[currentSlide.id]?.isDragOver || false}
           setIsDragOver={b => setBlankSlideData(d => ({ ...d, [currentSlide.id]: { ...d[currentSlide.id], isDragOver: b } }))}
           fileInputRef={fileInputRef}
+          backgroundColor={currentLayoutObj?.backgroundColor}
+          backgroundImage={currentLayoutObj?.backgroundImage}
         />;
       case 'highlight':
         if (val === 'start') {
@@ -1160,6 +1166,14 @@ const EditorPage = () => {
 
   const [isCoverModalOpen, setIsCoverModalOpen] = useState(false);
 
+  const isCoverSlide = currentSlide?.layouts
+    ?.find(layoutObj => layoutObj.layout === slideLayouts[currentSlide.id])
+    ?.elements?.some(e => e.widgetType === "coverSlide");
+
+  useEffect(() => {
+    ensureHeaderFooterDefaults();
+  }, []);
+
   return (
     <div className="h-screen w-full flex flex-col">
       {/* Toolbar */}
@@ -1307,7 +1321,7 @@ const EditorPage = () => {
 
         {/* Canvas: Content area for the selected layout */}
         <div 
-          className={`w-[60%] border p-4 flex m-auto items-center justify-center h-[80%] rounded-lg relative`} 
+          className={`w-[60%] border p-1 flex m-auto items-center justify-center h-[90%] rounded-lg relative`} 
           style={{ backgroundColor: "#f5f5f5" }}
           onContextMenu={handleContextMenu}
           onClick={() => {
@@ -1328,33 +1342,63 @@ const EditorPage = () => {
           )}
 
           <div 
-            className="w-[95%] bg-white border h-[90%] shadow-md hover:shadow-lg transition-all duration-300 ease-in-out"
+            className="w-[95%] bg-white border h-[95%] shadow-md hover:shadow-lg transition-all duration-300 ease-in-out flex flex-col justify-between"
             style={{ fontFamily: globalFont }}
             data-slide-id={currentSlide?.id}
           >
-            {/* Only render if currentSlide is valid */}
-            {currentSlide && currentSlide.layouts
-              ? currentSlide.layouts
-                .filter((layoutObj) => layoutObj.layout === slideLayouts[currentSlide.id])
-                .map((layoutObj) => (
-                  <div key={layoutObj.layout} className="w-full h-full rounded-lg" style={{ userSelect: 'text' }}>
-                    {layoutObj.elements.map((element) => {
-                      if (element.type === "widget") {
-                        return (
-                          <div key={element.id} className="w-full h-full">
-                            {renderWidget(element, slideLayouts[currentSlide.id])} 
-                          </div>
-                        );
-                      } else {
-                        return <p key={element.id}>{element.title}</p>; 
-                      }
-                    })}
+            {/* Header at the top of the slide */}
+            {currentSlide && currentSlide.filterKey !== 'coverSlide' && 
+              (() => {
+                const headerData = localStorage.getItem('slideHeader');
+                if (!headerData) return false;
+                const { left, right, logo } = JSON.parse(headerData);
+                return (left || right || logo) && <Header editable={true} />;
+              })()}
+
+            {/* Main slide content/layouts */}
+            <div
+              className={`flex-1 flex items-center justify-center ${
+                isCoverSlide ? "" : "h-[75%]"
+              }`}
+            >
+              {currentSlide && currentSlide.layouts
+                ? currentSlide.layouts
+                  .filter((layoutObj) => layoutObj.layout === slideLayouts[currentSlide.id])
+                  .map((layoutObj) => (
+                    <div key={layoutObj.layout} className="w-full h-full rounded-lg" style={{ userSelect: 'text' }}>
+                      {layoutObj.elements.map((element) => {
+                        if (element.type === "widget") {
+                          return (
+                            <div key={element.id} className="w-full h-full">
+                              {renderWidget(element, slideLayouts[currentSlide.id])} 
+                            </div>
+                          );
+                        } else {
+                          return <p key={element.id}>{element.title}</p>; 
+                        }
+                      })}
+                    </div>
+                  ))
+                : <div className="flex items-center justify-center h-full">
+                    <p className="text-gray-500">Please select a slide</p>
                   </div>
-                ))
-              : <div className="flex items-center justify-center h-full">
-                  <p className="text-gray-500">Please select a slide</p>
-                </div>
-            }
+              }
+            </div>
+
+            {/* Footer at the bottom of the slide */}
+            {console.log("currentSlide", currentSlide)}
+            {currentSlide && currentSlide.filterKey !== 'coverSlide' && 
+              (() => {
+                const footerData = localStorage.getItem('slideFooter');
+                if (!footerData) return false;
+                const { left, right } = JSON.parse(footerData);
+                return (left || right) && <Footer
+                  editable={true}
+                  currentPage={currentSlides.findIndex(slide => slide.id === currentSlide?.id) + 1}
+                  totalPages={currentSlides.length}
+                  slideName={currentSlide?.title || ""}
+                />;
+              })()}
           </div>
           {contextMenu.visible && (
             <ContextMenu
