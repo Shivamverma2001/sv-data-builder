@@ -83,6 +83,19 @@ const DashboardView: React.FC = () => {
   const canvasRef = useRef<HTMLDivElement>(null);
   const [blankSlideData, setBlankSlideData] = useState<Record<string, BlankSlideFields>>({});
   const fileInputRef = useRef(null);
+  const [coverSlideData, setCoverSlideData] = useState(() => {
+    const saved = localStorage.getItem('coverSlideData');
+    return saved
+      ? JSON.parse(saved)
+      : {
+          title: "Portfolio Valuation",
+          clientName: "Mr Client 316",
+          period: "02-Jan-24 to 14-Jun-24",
+          currency: "USD",
+          riskProfile: "Moderate",
+          accounts: "JB UAE/Swiss - 03150943"
+        };
+  });
 
   useEffect(() => {
     const savedFont = localStorage.getItem('globalFont');
@@ -188,9 +201,8 @@ const DashboardView: React.FC = () => {
         />;
       case "coverSlide":
         return <CoverSlide 
-          backgroundImage={currentLayoutObj?.backgroundImage}
-          backgroundColor={currentLayoutObj?.backgroundColor}
-          layout={renderLayout as "horizontal" | "vertical" | "horizontalReverse"} 
+          layout="horizontal"
+          coverData={coverSlideData}
         />;
       case "performancePreview":
         return <PerformancePreview 
@@ -374,6 +386,10 @@ const DashboardView: React.FC = () => {
   useEffect(() => {
     localStorage.setItem('blankSlideData', JSON.stringify(blankSlideData));
   }, [blankSlideData]);
+
+  useEffect(() => {
+    localStorage.setItem('coverSlideData', JSON.stringify(coverSlideData));
+  }, [coverSlideData]);
 
   return (
     <div className="h-screen w-full bg-gray-50 flex">

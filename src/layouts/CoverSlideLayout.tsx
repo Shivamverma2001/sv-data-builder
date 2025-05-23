@@ -1,9 +1,11 @@
-import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { CoverSlideData } from '../types/CoverSlideData';
 
 export const LayoutHorizontal = ({
   containerSize,
+  coverData,
 }: {
   containerSize: { width: number; height: number };
+  coverData: CoverSlideData;
 }) => {
   const width = containerSize.width;
   let padding = 'p-4';
@@ -46,21 +48,32 @@ export const LayoutHorizontal = ({
         color: "white"
       }}
     >
-      <div className="font-bold" style={{ fontSize: heading, }}>Portfolio Valuation</div>
-      <div className="text-gray-600 font-normal" style={{ marginBottom: margin, fontSize: fontSize, }}>Mr Client 316</div>
-      <div style={{ marginBottom: margin, fontSize: fontSize, }}> <span className="font-bold">From the period </span> <span className="text-gray-500 font-normal">02-Jan-24 to 14-Jun-24</span></div>
-      <div style={{ marginBottom: margin, fontSize: fontSize, }}> <span className="font-bold">Valuation Currency:</span> <span className="text-gray-500 font-normal">USD</span></div>
-      <div style={{ marginBottom: margin, fontSize: fontSize, }}> <span className="font-bold">Risk Profile:</span> <span className="text-gray-500 font-normal">Moderate</span></div>
+      <div className="font-bold" style={{ fontSize: heading, }}>{coverData.title || "Portfolio Valuation"}</div>
+      <div className="text-gray-600 font-normal" style={{ marginBottom: margin, fontSize: fontSize, }}>{coverData.clientName}</div>
+      <div style={{ marginBottom: margin, fontSize: fontSize, }}>
+        <span className="font-bold">From the period </span>
+        <span className="text-gray-500 font-normal">{coverData.period}</span>
+      </div>
+      <div style={{ marginBottom: margin, fontSize: fontSize, }}>
+        <span className="font-bold">Valuation Currency:</span>
+        <span className="text-gray-500 font-normal">{coverData.currency}</span>
+      </div>
+      <div style={{ marginBottom: margin, fontSize: fontSize, }}>
+        <span className="font-bold">Risk Profile:</span>
+        <span className="text-gray-500 font-normal">{coverData.riskProfile}</span>
+      </div>
       <div className="font-bold" style={{ fontSize: fontSize, }}>Accounts:</div>
-      <div className="text-gray-500 font-normal" style={{ fontSize: fontSize, }}>JB UAE/Swiss - 03150943</div>
+      <div className="text-gray-500 font-normal" style={{ fontSize: fontSize, }}>{coverData.accounts}</div>
     </div>
   );
 };
 
 export const LayoutVertical = ({
   containerSize,
+  coverData,
 }: {
   containerSize: { width: number; height: number };
+  coverData: CoverSlideData;
 }) => {
   const width = containerSize.width;
   let padding = 'p-4';
@@ -102,21 +115,32 @@ export const LayoutVertical = ({
         color: "white"
       }}
     >
-      <div className="font-bold" style={{ fontSize: heading, }}>Portfolio Valuation</div>
-      <div className="text-gray-600 font-normal" style={{ marginBottom: margin, fontSize: fontSize, }}>Mr Client 316</div>
-      <div style={{ marginBottom: margin, fontSize: fontSize, }}> <span className="font-bold">From the period </span> <span className="text-gray-500 font-normal">02-Jan-24 to 14-Jun-24</span></div>
-      <div style={{ marginBottom: margin, fontSize: fontSize, }}> <span className="font-bold">Valuation Currency:</span> <span className="text-gray-500 font-normal">USD</span></div>
-      <div style={{ marginBottom: margin, fontSize: fontSize, }}> <span className="font-bold">Risk Profile:</span> <span className="text-gray-500 font-normal">Moderate</span></div>
+      <div className="font-bold" style={{ fontSize: heading, }}>{coverData.title || "Portfolio Valuation"}</div>
+      <div className="text-gray-600 font-normal" style={{ marginBottom: margin, fontSize: fontSize, }}>{coverData.clientName}</div>
+      <div style={{ marginBottom: margin, fontSize: fontSize, }}>
+        <span className="font-bold">From the period </span>
+        <span className="text-gray-500 font-normal">{coverData.period}</span>
+      </div>
+      <div style={{ marginBottom: margin, fontSize: fontSize, }}>
+        <span className="font-bold">Valuation Currency:</span>
+        <span className="text-gray-500 font-normal">{coverData.currency}</span>
+      </div>
+      <div style={{ marginBottom: margin, fontSize: fontSize, }}>
+        <span className="font-bold">Risk Profile:</span>
+        <span className="text-gray-500 font-normal">{coverData.riskProfile}</span>
+      </div>
       <div className="font-bold" style={{ fontSize: fontSize, }}>Accounts:</div>
-      <div className="text-gray-500 font-normal" style={{ fontSize: fontSize, }}>JB UAE/Swiss - 03150943</div>
+      <div className="text-gray-500 font-normal" style={{ fontSize: fontSize, }}>{coverData.accounts}</div>
     </div>
   );
 };
 
 export const LayoutReverseHorizontal = ({
   containerSize,
+  coverData,
 }: {
   containerSize: { width: number; height: number };
+  coverData: CoverSlideData;
 }) => {
   const width = containerSize.width;
   let padding = 'p-4';
@@ -159,13 +183,22 @@ export const LayoutReverseHorizontal = ({
         alignItems: "flex-end"
       }}
     >
-      <div className="font-bold" style={{ fontSize: heading, }}>Portfolio Valuation</div>
-      <div className="text-gray-600 font-normal" style={{ marginBottom: margin, fontSize: fontSize, }}>Mr Client 316</div>
-      <div style={{ marginBottom: margin, fontSize: fontSize, }}> <span className="font-bold">From the period </span> <span className="text-gray-500 font-normal">02-Jan-24 to 14-Jun-24</span></div>
-      <div style={{ marginBottom: margin, fontSize: fontSize, }}> <span className="font-bold">Valuation Currency:</span> <span className="text-gray-500 font-normal">USD</span></div>
-      <div style={{ marginBottom: margin, fontSize: fontSize, }}> <span className="font-bold">Risk Profile:</span> <span className="text-gray-500 font-normal">Moderate</span></div>
+      <div className="font-bold" style={{ fontSize: heading, }}>{coverData.title || "Portfolio Valuation"}</div>
+      <div className="text-gray-600 font-normal" style={{ marginBottom: margin, fontSize: fontSize, }}>{coverData.clientName}</div>
+      <div style={{ marginBottom: margin, fontSize: fontSize, }}>
+        <span className="font-bold">From the period </span>
+        <span className="text-gray-500 font-normal">{coverData.period}</span>
+      </div>
+      <div style={{ marginBottom: margin, fontSize: fontSize, }}>
+        <span className="font-bold">Valuation Currency:</span>
+        <span className="text-gray-500 font-normal">{coverData.currency}</span>
+      </div>
+      <div style={{ marginBottom: margin, fontSize: fontSize, }}>
+        <span className="font-bold">Risk Profile:</span>
+        <span className="text-gray-500 font-normal">{coverData.riskProfile}</span>
+      </div>
       <div className="font-bold" style={{ fontSize: fontSize, }}>Accounts:</div>
-      <div className="text-gray-500 font-normal" style={{ fontSize: fontSize, }}>JB UAE/Swiss - 03150943</div>
+      <div className="text-gray-500 font-normal" style={{ fontSize: fontSize, }}>{coverData.accounts}</div>
     </div>
   );
 };

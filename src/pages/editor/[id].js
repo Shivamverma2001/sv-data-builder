@@ -5,7 +5,7 @@ import CoverSlide from '../../widgets/CoverSlide';
 import PerformancePreview from "../../widgets/PerformancePreview";
 import Disclaimers from "../../widgets/Disclaimers";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faTrashAlt } from '@fortawesome/free-solid-svg-icons';
+import { faTrashAlt, faPencilAlt } from '@fortawesome/free-solid-svg-icons';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { StrictMode } from 'react';
 
@@ -22,6 +22,7 @@ import slides from "../../data/slides";
 import dropdownOptions from "../../config/dropdownOptions";
 import { handleDropdownSelect as dropdownHandler } from '@/utils/dropdownHandlers';
 import BlankSlide from "../../widgets/BlankSlide";
+import { CoverSlideData } from '../../types/CoverSlideData'; // adjust path if needed
 
 
 // Create a memoized slide item component
@@ -273,9 +274,8 @@ const EditorPage = () => {
         />;
       case "coverSlide":
         return <CoverSlide 
-          backgroundImage={currentLayoutObj?.backgroundImage}
-          backgroundColor={currentLayoutObj?.backgroundColor}
-          layout={renderLayout} 
+          layout="horizontal"
+          coverData={coverSlideData}
         />;
       case "performancePreview":
         return <PerformancePreview 
@@ -1130,6 +1130,36 @@ const EditorPage = () => {
     }
   }, []);
 
+  const defaultCoverSlideData = {
+    title: "Portfolio Valuation",
+    clientName: "Mr Client 316",
+    period: "02-Jan-24 to 14-Jun-24",
+    currency: "USD",
+    riskProfile: "Moderate",
+    accounts: "JB UAE/Swiss - 03150943"
+  };
+
+  const [coverSlideData, setCoverSlideData] = useState(defaultCoverSlideData);
+
+  // Load from localStorage on client
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem('coverSlideData');
+      if (saved) {
+        setCoverSlideData(JSON.parse(saved));
+      }
+    }
+  }, []);
+
+  // Save to localStorage on change
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      localStorage.setItem('coverSlideData', JSON.stringify(coverSlideData));
+    }
+  }, [coverSlideData]);
+
+  const [isCoverModalOpen, setIsCoverModalOpen] = useState(false);
+
   return (
     <div className="h-screen w-full flex flex-col">
       {/* Toolbar */}
@@ -1277,7 +1307,7 @@ const EditorPage = () => {
 
         {/* Canvas: Content area for the selected layout */}
         <div 
-          className={`w-[60%] border p-4 flex m-auto items-center justify-center h-[80%] rounded-lg`} 
+          className={`w-[60%] border p-4 flex m-auto items-center justify-center h-[80%] rounded-lg relative`} 
           style={{ backgroundColor: "#f5f5f5" }}
           onContextMenu={handleContextMenu}
           onClick={() => {
@@ -1286,6 +1316,17 @@ const EditorPage = () => {
             setHighlightContextMenu({ visible: false, x: 0, y: 0, highlightId: null, text: '', comment: '' });
           }}
         >
+          {/* Pencil button */}
+          {currentSlide && currentSlide.layouts.some(l => l.elements?.some(e => e.widgetType === "coverSlide")) && (
+            <button
+              className="absolute top-12 right-12 z-20 text-white"
+              title="Edit Cover Slide Details"
+              onClick={() => setIsCoverModalOpen(true)}
+            >
+              <FontAwesomeIcon icon={faPencilAlt} className="w-4 h-4" />
+            </button>
+          )}
+
           <div 
             className="w-[95%] bg-white border h-[90%] shadow-md hover:shadow-lg transition-all duration-300 ease-in-out"
             style={{ fontFamily: globalFont }}
@@ -1416,6 +1457,66 @@ const EditorPage = () => {
         onSelectionChange={handleSelectionChange}
         onAddSlides={handleAddSlides}
       />
+
+      {isCoverModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
+          <div className="bg-white rounded-lg shadow-lg p-8 w-full max-w-lg">
+            <h2 className="text-xl font-bold mb-4">Edit Cover Slide Details</h2>
+            <div className="flex flex-col gap-4">
+              <input
+                className="border p-2 rounded"
+                placeholder="Title"
+                value={coverSlideData.title}
+                onChange={e => setCoverSlideData({ ...coverSlideData, title: e.target.value })}
+              />
+              <input
+                className="border p-2 rounded"
+                placeholder="Client Name"
+                value={coverSlideData.clientName}
+                onChange={e => setCoverSlideData({ ...coverSlideData, clientName: e.target.value })}
+              />
+              <input
+                className="border p-2 rounded"
+                placeholder="Period"
+                value={coverSlideData.period}
+                onChange={e => setCoverSlideData({ ...coverSlideData, period: e.target.value })}
+              />
+              <input
+                className="border p-2 rounded"
+                placeholder="Currency"
+                value={coverSlideData.currency}
+                onChange={e => setCoverSlideData({ ...coverSlideData, currency: e.target.value })}
+              />
+              <input
+                className="border p-2 rounded"
+                placeholder="Risk Profile"
+                value={coverSlideData.riskProfile}
+                onChange={e => setCoverSlideData({ ...coverSlideData, riskProfile: e.target.value })}
+              />
+              <input
+                className="border p-2 rounded"
+                placeholder="Accounts"
+                value={coverSlideData.accounts}
+                onChange={e => setCoverSlideData({ ...coverSlideData, accounts: e.target.value })}
+              />
+            </div>
+            <div className="flex justify-end gap-2 mt-6">
+              <button
+                className="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300"
+                onClick={() => setIsCoverModalOpen(false)}
+              >
+                Cancel
+              </button>
+              <button
+                className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700"
+                onClick={() => setIsCoverModalOpen(false)}
+              >
+                Save
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
